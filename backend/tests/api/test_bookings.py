@@ -122,11 +122,23 @@ def test_cannot_book_past_or_started_event(
     user_headers: dict[str, str],
     test_clock: TestClock,
 ) -> None:
-    event = _create_upcoming_event(
-        client, admin_headers, test_clock, hours_ahead=2, seats_available=10
+    resp_create = client.post(
+        "/api/events",
+        json={
+            "event_code": "EVT-SOON-START",
+            "name": "Soon Event",
+            "venue": "Civic Hall",
+            "category": "concert",
+            "starts_at": (test_clock.now() + timedelta(minutes=30)).isoformat(),
+            "ticket_price": 25.0,
+            "seats_available": 10,
+        },
+        headers=admin_headers,
     )
+    assert resp_create.status_code == 201
+    event = resp_create.json()
 
-    test_clock.advance(hours=2)
+    test_clock.advance(minutes=30)
     resp = client.post(
         f"/api/events/{event['id']}/book",
         json={"tickets": 1},
@@ -171,6 +183,7 @@ def test_cancel_booking_rules_owner_only_before_start_and_not_twice(
     client: TestClient,
     admin_headers: dict[str, str],
     user_headers: dict[str, str],
+    regular_user: User,
     db_session: Session,
     test_settings: Settings,
     test_clock: TestClock,
@@ -238,7 +251,18 @@ def test_cancel_booking_rules_owner_only_before_start_and_not_twice(
         headers=user_headers,
     ).json()
     test_clock.advance(hours=10)
-    late_cancel = client.post(f"/api/bookings/{b2['id']}/cancel", headers=user_headers)
+    fresh_user_token = create_access_token(
+        subject=str(regular_user.id),
+        role=regular_user.role,
+        secret=test_settings.jwt_secret,
+        algorithm=test_settings.jwt_algorithm,
+        expires_minutes=test_settings.jwt_expire_minutes,
+        now=test_clock.now(),
+    )
+    late_cancel = client.post(
+        f"/api/bookings/{b2['id']}/cancel",
+        headers={"Authorization": f"Bearer {fresh_user_token}"},
+    )
     assert late_cancel.status_code == 400
     assert late_cancel.json()["error"]["code"] == "EVENT_ALREADY_STARTED"
 
