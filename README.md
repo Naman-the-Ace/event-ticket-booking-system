@@ -159,15 +159,15 @@ npm run dev
 All checks passed!
 
 > pytest --cov=app --cov-report=term-missing
-30 passed in 33.33s
+31 passed in 43.95s
 
 TOTAL statements: 749 | Missed: 37 | Coverage: 95%
 ```
 
 Test coverage highlights:
 - `tests/api/test_auth.py` — Registration, duplicate email `409`, role escalation prevention, login errors, expired/invalid JWT checks (`5 passed`).
-- `tests/api/test_events.py` — Auth guards, admin RBAC, unique `event_code` conflicts on create/update, upcoming filtering, `/search` route precedence & multi-filter queries, CRUD lifecycle (`5 passed`).
-- `tests/api/test_bookings.py` — Price snapshotting, invalid ticket counts (`0`, `-2`, `1.5`, `true`), insufficient seats `409`, past-event rejection via `TestClock`, admin-only `add-seats`, owner-only cancellation & double-cancel prevention, and multi-threaded SQLite concurrency tests preventing overselling and double refunds (`7 passed`).
+- `tests/api/test_events.py` — Auth guards, admin RBAC, unique `event_code` conflicts on create/update, strict integer validation (`StrictInt`) on `seats_available`, upcoming filtering, `/search` route precedence & multi-filter queries, CRUD lifecycle (`6 passed`).
+- `tests/api/test_bookings.py` — Price snapshotting, invalid ticket/seat counts (`0`, `-2`, `1.5`, `true`, `"2"`), insufficient seats `409`, past-event rejection via `TestClock`, admin-only `add-seats`, owner-only cancellation & double-cancel prevention, and multi-threaded SQLite concurrency tests preventing overselling and double refunds (`7 passed`).
 - `tests/api/test_cors_and_lifespan.py`, `tests/api/test_error_contract.py`, `tests/api/test_health.py` — CORS headers, startup seeding lifespan, uniform JSON error envelope, and health endpoint (`4 passed`).
 - `tests/unit/` — `ensure_utc()` & `SystemClock`, bcrypt/JWT helpers, SQLite `PRAGMA foreign_keys=ON` & `WAL`, and idempotent seeders (`9 passed`).
 
@@ -175,15 +175,16 @@ Test coverage highlights:
 
 ```text
 > npx vitest run
-Test Files  4 passed (4)
-     Tests  5 passed (5)
+Test Files  5 passed (5)
+     Tests  6 passed (6)
 
 > npm run build (tsc -b && vite build)
 ✓ 1650 modules transformed.
-✓ built in 15.49s
+✓ built in 28.33s
 ```
 
 Component suites covered:
+- `client.test.ts` — `normalizeApiBaseUrl()` stripping trailing slashes and accidental `/api` suffixes.
 - `LoginPage.test.tsx` — Form submission & uniform API error alert rendering.
 - `DashboardPage.test.tsx` — Upcoming events rendering, sold-out/started button disabling, inline ticket booking, and search filter queries.
 - `MyBookingsPage.test.tsx` — Booking list display and cancellation flow.
