@@ -192,19 +192,30 @@ Component suites covered:
 
 ---
 
+## Deployment Architecture (Neon + Render + Vercel)
+
+- **Database (Neon PostgreSQL):** Connection string configured via `DATABASE_URL=postgresql+psycopg://<user>:<pass>@<host>/<db>?sslmode=require` (driver `psycopg[binary]` included in `backend/requirements.txt`).
+- **Backend (Render Web Service):** Root directory `backend`, build command `pip install -r requirements.txt`, start command `uvicorn app.main:app --host 0.0.0.0 --port $PORT`, with `JWT_SECRET`, `ADMIN_EMAIL`, `ADMIN_PASSWORD`, and `CORS_ORIGINS` set.
+- **Frontend (Vercel):** Root directory `frontend` (Vite preset), `VITE_API_BASE_URL` pointing to the Render service URL, and `frontend/vercel.json` handling SPA rewrites.
+
+---
+
 ## My AI Usage
 
 ### AI Tools Used
-- **Antigravity (Gemini):** Used interactively throughout the repository lifecycle alongside manual review, test execution, and git commit verification.
+- **Gemini:** Used for initial planning, architectural review, deployment checklist verification, and edge-case auditing.
+- **Antigravity:** Used interactively inside the workspace for Red-Green-Refactor TDD implementation, debugging, running tests, and capturing live UI screenshots.
 
 ### How AI Was Used
-1. **Architecture & Edge-Case Analysis:** Collaborated on `docs/DECISIONS.md` to establish file-based SQLite with `WAL` + `PRAGMA foreign_keys=ON`, an injectable `Clock` (`ensure_utc()`) for deterministic time-boundary tests, uniform error envelopes, and atomic conditional SQL updates for seat inventory and cancellations.
+1. **Architecture & Edge-Case Analysis:** Collaborated with Gemini and Antigravity on `docs/DECISIONS.md` to establish file-based SQLite with `WAL` + `PRAGMA foreign_keys=ON`, an injectable `Clock` (`ensure_utc()`) for deterministic time-boundary tests, uniform error envelopes, and atomic conditional SQL updates for seat inventory and cancellations.
 2. **Test-Driven Development (Red-Green-Refactor):** Authored failing tests (`test(red):`) first in separate commits before writing production modules (`feat(green):`) for core utilities, authentication, event management, booking concurrency, startup seeding, and React component suites.
-3. **Implementation & Debugging:** Generated initial boilerplate for SQLAlchemy repositories, FastAPI routers, and React + Tailwind pages, then iteratively debugged edge cases surfaced by tests:
+3. **Implementation, Auditing & Debugging:** Generated initial boilerplate for SQLAlchemy repositories, FastAPI routers, and React + Tailwind pages, then iteratively caught and resolved specific edge cases:
    - PyJWT 2.10 `ImmatureSignatureError` when testing future `TestClock` timestamps (`verify_iat: False` with explicit `iat`/`exp` clock validation).
+   - Pydantic v2 integer coercion on `EventCreate`/`EventUpdate.seats_available`, tightened to `StrictInt` so `"10"`, `true`, and `1.5` return `422`.
    - `email-validator` rejecting reserved `.test` TLD in `EmailStr` login payloads during lifespan testing.
    - `vite.config.ts` vs `vitest.config.ts` separation to resolve TypeScript type conflicts between Vite 6 and Vitest 2 during `tsc -b`.
-4. **Verification & Documentation:** Captured live full-stack screenshots against running FastAPI and Vite preview servers and compiled observed test metrics.
+   - `normalizeApiBaseUrl()` in `frontend/src/api/client.ts` so `VITE_API_BASE_URL` works cleanly with or without a trailing `/api`.
+4. **Verification & Documentation:** Verified multi-threaded SQLite concurrency tests, captured live screenshots against running FastAPI and Vite servers, and documented observed test metrics.
 
 ### Reflection on Workflow Impact
-Using AI inside a strict TDD loop kept velocity high without sacrificing correctness. Writing failing tests before implementation—and running real multi-threaded SQLite concurrency tests and full TypeScript builds—acted as an immediate guardrail whenever subtle library quirks (such as PyJWT's `iat` check or Vitest/Vite plugin type mismatches) appeared. Every generated file was verified against actual tool output and committed with transparent `Co-authored-by` trailers, while raw AI conversation transcripts are preserved in `prompts/`.
+Using AI inside a strict TDD loop kept velocity high without sacrificing correctness. Writing failing tests before implementation—and running real multi-threaded SQLite concurrency tests and full TypeScript builds—acted as an immediate guardrail whenever subtle library or validation quirks appeared. Every generated file was verified against actual tool output and committed with transparent `Co-authored-by` trailers, while raw AI conversation transcripts are preserved in `prompts/`.
