@@ -3,21 +3,23 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from app.models.user import User
 from fastapi.testclient import TestClient
 from sqlalchemy import Engine
 from sqlalchemy.orm import Session, sessionmaker
 
 from app.core.clock import get_clock
 from app.core.config import Settings, get_settings
-from app.core.security import hash_password
+from app.core.security import create_access_token, hash_password
 from app.db.base import Base
 from app.db.session import create_db_engine, create_session_factory, get_db
 from app.main import create_app
+from app.models.user import User
 
 
 class TestClock:
     """Mutable UTC clock for deterministic boundary testing."""
+
+    __test__ = False
 
     def __init__(self, initial: datetime | None = None) -> None:
         self._now = initial or datetime(2026, 12, 15, 12, 0, 0, tzinfo=UTC)
@@ -114,3 +116,50 @@ def admin_user(db_session: Session, test_clock: TestClock) -> User:
     db_session.commit()
     db_session.refresh(admin)
     return admin
+
+
+@pytest.fixture
+def regular_user(db_session: Session, test_clock: TestClock) -> User:
+    user = User(
+        name="Regular User",
+        email="user@eventhub.test",
+        password_hash=hash_password("User@123"),
+        role="user",
+        created_at=test_clock.now(),
+    )
+    db_session.add(user)
+    db_session.commit()
+    db_session.refresh(user)
+    return user
+
+
+def _make_auth_headers(
+    user: User, test_settings: Settings, test_clock: TestClock
+) -> dict[str, str]:
+    token = create_access_token(
+        subject=str(user.id),
+        role=user.role,
+        secret=test_settings.jwt_secret,
+        algorithm=test_settings.jwt_algorithm,
+        expires_minutes=test_settings.jwt_expire_minutes,
+        now=test_clock.now(),
+    )
+    return {"Authorization": f"Bearer {token}"}
+
+
+@pytest.fixture
+def admin_headers(
+    admin_user: User,
+    test_settings: Settings,
+    test_clock: TestClock,
+) -> dict[str, str]:
+    return _make_auth_headers(admin_user, test_settings, test_clock)
+
+
+@pytest.fixture
+def user_headers(
+    regular_user: User,
+    test_settings: Settings,
+    test_clock: TestClock,
+) -> dict[str, str]:
+    return _make_auth_headers(regular_user, test_settings, test_clock)
