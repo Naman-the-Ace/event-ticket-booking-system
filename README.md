@@ -1,0 +1,209 @@
+# EventHub — Event Ticket Booking System
+
+EventHub is a full-stack Event Ticket Booking System built with strict **Test-Driven Development (Red-Green-Refactor)**, clean layered architecture, concurrency-safe inventory management, and a modern React + Tailwind CSS single-page application.
+
+---
+
+## Key Features & Business Rules
+
+- **JWT Authentication & Role-Based Access Control (RBAC)**
+  - User registration (`POST /api/auth/register`) and login (`POST /api/auth/login`) using `bcrypt` password hashing and HS256 `PyJWT` tokens.
+  - Client registration always creates standard `user` accounts; administrative operations require the `admin` role.
+- **Event Management & Search (Protected)**
+  - Admin-only creation (`POST /api/events`), updates (`PUT /api/events/:id`), deletion (`DELETE /api/events/:id`), and seat additions (`POST /api/events/:id/add-seats`).
+  - Case-insensitive unique `event_code` enforcement (`409 Conflict` on duplicates).
+  - Upcoming events listing (`GET /api/events`) ordered chronologically by start time.
+  - Multi-criteria search (`GET /api/events/search`) by event `name`, `venue`, `category`, `date_from`/`date_to`, and `min_price`/`max_price` (mounted before `GET /api/events/:id` to avoid path collision).
+- **Concurrency-Safe Ticket Booking & Cancellation**
+  - Strict whole-number ticket count (`>= 1`), rejecting floats, booleans, zero, negative counts, and sold-out/insufficient inventory without mutating `seats_available`.
+  - Past-event guard preventing bookings or cancellations once `starts_at <= now` (verified deterministically via an injectable `Clock`).
+  - Price snapshotting (`total_price = ticket_price * tickets` at booking time) so future ticket price edits never alter historical booking totals.
+  - **Atomic SQL updates** inside transactions (`UPDATE events SET seats_available = seats_available - :tickets WHERE id = :id AND seats_available >= :tickets` and `UPDATE bookings SET status = 'cancelled' WHERE id = :id AND status = 'confirmed'`) prevent overselling and double-refunds under concurrent requests.
+- **Uniform JSON Error Contract**
+  - All `400`, `401`, `403`, `404`, `409`, and `422` responses follow `{"error": {"code": "...", "message": "...", "details": [...]}}`.
+
+---
+
+## Architecture Overview
+
+```text
+backend/
+  app/
+    api/
+      dependencies.py        # Auth/admin guards & service wiring
+      routers/               # HTTP controllers (auth, events, bookings, health)
+    core/
+      clock.py               # Injectable Clock & ensure_utc() normalization
+      config.py              # Pydantic Settings (.env)
+      exceptions.py          # AppError & uniform JSON exception handlers
+      security.py            # bcrypt hashing & PyJWT HS256 helpers
+    db/
+      base.py                # SQLAlchemy DeclarativeBase
+      session.py             # SQLite WAL + FK + busy_timeout / PostgreSQL engine
+    models/                  # ORM models + DB CHECK constraints (User, Event, Booking)
+    repositories/            # SQLAlchemy queries & atomic SQL updates
+    schemas/                 # Pydantic v2 request/response contracts
+    services/                # Business rules & idempotent startup seeder
+  tests/
+    api/                     # End-to-end API, RBAC, and concurrency tests
+    unit/                    # Clock, security, DB pragma, and seeding unit tests
+frontend/
+  src/
+    api/                     # Axios client, bearer interceptor, typed endpoints
+    components/              # Navbar, EventCard (inline ticket selector)
+    context/                 # AuthContext (JWT persistence & session validation)
+    pages/                   # Login, Register, Dashboard, MyBookings, Admin Studio
+    test/                    # Vitest + React Testing Library component tests
+docs/
+  ASSIGNMENT.md              # Verbatim assignment specification
+  DECISIONS.md               # Architectural decisions & tradeoffs
+  screenshots/               # Live application screenshots
+```
+
+---
+
+## Local Setup & Running the Project
+
+### Prerequisites
+
+- **Python 3.12+** (verified on Python 3.13.5)
+- **Node.js 20+** and **npm 10+** (verified on Node v22.17.0 / npm 10.9.2)
+
+### 1. Backend Setup (`backend/`)
+
+```bash
+cd backend
+python -m venv .venv
+```
+
+Activate the virtual environment:
+
+- **Windows (PowerShell):** `.\.venv\Scripts\Activate.ps1`
+- **macOS / Linux:** `source .venv/bin/activate`
+
+Install dependencies and configure environment variables:
+
+```bash
+pip install -r requirements.txt
+cp .env.example .env
+```
+
+Start the FastAPI server (automatically initializes SQLite tables with WAL & foreign keys and seeds the default admin account plus sample upcoming events on first boot):
+
+```bash
+uvicorn app.main:app --reload --port 8000
+```
+
+- API Base URL: `http://localhost:8000`
+- Interactive OpenAPI Docs: `http://localhost:8000/docs`
+- Default Seeded Admin Credentials (from `.env.example`): `admin@eventhub.demo` / `Admin@123`
+
+### 2. Frontend Setup (`frontend/`)
+
+Open a second terminal:
+
+```bash
+cd frontend
+cp .env.example .env
+npm install
+npm run dev
+```
+
+- Frontend URL: `http://localhost:5173`
+
+---
+
+## API Endpoints Summary
+
+| Method | Endpoint | Access | Description |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/health` | Public | Service health check |
+| `POST` | `/api/auth/register` | Public | Register a new standard user (`201`) |
+| `POST` | `/api/auth/login` | Public | Authenticate user/admin and return JWT |
+| `GET` | `/api/auth/me` | Authenticated | Return current authenticated user |
+| `GET` | `/api/events` | Authenticated | List upcoming events ordered by `starts_at` |
+| `GET` | `/api/events/search` | Authenticated | Filter by `name`, `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price` |
+| `GET` | `/api/events/{event_id}` | Authenticated | Retrieve single event details |
+| `POST` | `/api/events` | Admin only | Create a new event (`201`) |
+| `PUT` | `/api/events/{event_id}` | Admin only | Update event details |
+| `DELETE` | `/api/events/{event_id}` | Admin only | Delete an event |
+| `POST` | `/api/events/{event_id}/book` | Authenticated | Book `{"tickets": N}` atomically (`201`) |
+| `POST` | `/api/events/{event_id}/add-seats` | Admin only | Add `{"seats": N}` to available inventory |
+| `GET` | `/api/bookings/me` | Authenticated | List logged-in user's bookings |
+| `POST` | `/api/bookings/{booking_id}/cancel` | Owner only | Cancel confirmed booking before start & refund seats |
+
+---
+
+## Screenshots
+
+### Sign In
+![Sign In Screen](docs/screenshots/login.png)
+
+### Upcoming Events Dashboard & Search Filters
+![Upcoming Events Dashboard](docs/screenshots/dashboard.png)
+
+### My Bookings & Cancellation
+![My Bookings Page](docs/screenshots/bookings.png)
+
+### Admin Studio (Create, Edit, Delete & Add Seats)
+![Admin Studio](docs/screenshots/admin.png)
+
+---
+
+## Test Report
+
+### Backend (`pytest` & `ruff`)
+
+```text
+> ruff check .
+All checks passed!
+
+> pytest --cov=app --cov-report=term-missing
+30 passed in 33.33s
+
+TOTAL statements: 749 | Missed: 37 | Coverage: 95%
+```
+
+Test coverage highlights:
+- `tests/api/test_auth.py` — Registration, duplicate email `409`, role escalation prevention, login errors, expired/invalid JWT checks (`5 passed`).
+- `tests/api/test_events.py` — Auth guards, admin RBAC, unique `event_code` conflicts on create/update, upcoming filtering, `/search` route precedence & multi-filter queries, CRUD lifecycle (`5 passed`).
+- `tests/api/test_bookings.py` — Price snapshotting, invalid ticket counts (`0`, `-2`, `1.5`, `true`), insufficient seats `409`, past-event rejection via `TestClock`, admin-only `add-seats`, owner-only cancellation & double-cancel prevention, and multi-threaded SQLite concurrency tests preventing overselling and double refunds (`7 passed`).
+- `tests/api/test_cors_and_lifespan.py`, `tests/api/test_error_contract.py`, `tests/api/test_health.py` — CORS headers, startup seeding lifespan, uniform JSON error envelope, and health endpoint (`4 passed`).
+- `tests/unit/` — `ensure_utc()` & `SystemClock`, bcrypt/JWT helpers, SQLite `PRAGMA foreign_keys=ON` & `WAL`, and idempotent seeders (`9 passed`).
+
+### Frontend (`vitest` & `vite build`)
+
+```text
+> npx vitest run
+Test Files  4 passed (4)
+     Tests  5 passed (5)
+
+> npm run build (tsc -b && vite build)
+✓ 1650 modules transformed.
+✓ built in 15.49s
+```
+
+Component suites covered:
+- `LoginPage.test.tsx` — Form submission & uniform API error alert rendering.
+- `DashboardPage.test.tsx` — Upcoming events rendering, sold-out/started button disabling, inline ticket booking, and search filter queries.
+- `MyBookingsPage.test.tsx` — Booking list display and cancellation flow.
+- `AdminPage.test.tsx` — Event creation form and `+ Add Seats` workflow.
+
+---
+
+## My AI Usage
+
+### AI Tools Used
+- **Antigravity (Gemini):** Used interactively throughout the repository lifecycle alongside manual review, test execution, and git commit verification.
+
+### How AI Was Used
+1. **Architecture & Edge-Case Analysis:** Collaborated on `docs/DECISIONS.md` to establish file-based SQLite with `WAL` + `PRAGMA foreign_keys=ON`, an injectable `Clock` (`ensure_utc()`) for deterministic time-boundary tests, uniform error envelopes, and atomic conditional SQL updates for seat inventory and cancellations.
+2. **Test-Driven Development (Red-Green-Refactor):** Authored failing tests (`test(red):`) first in separate commits before writing production modules (`feat(green):`) for core utilities, authentication, event management, booking concurrency, startup seeding, and React component suites.
+3. **Implementation & Debugging:** Generated initial boilerplate for SQLAlchemy repositories, FastAPI routers, and React + Tailwind pages, then iteratively debugged edge cases surfaced by tests:
+   - PyJWT 2.10 `ImmatureSignatureError` when testing future `TestClock` timestamps (`verify_iat: False` with explicit `iat`/`exp` clock validation).
+   - `email-validator` rejecting reserved `.test` TLD in `EmailStr` login payloads during lifespan testing.
+   - `vite.config.ts` vs `vitest.config.ts` separation to resolve TypeScript type conflicts between Vite 6 and Vitest 2 during `tsc -b`.
+4. **Verification & Documentation:** Captured live full-stack screenshots against running FastAPI and Vite preview servers and compiled observed test metrics.
+
+### Reflection on Workflow Impact
+Using AI inside a strict TDD loop kept velocity high without sacrificing correctness. Writing failing tests before implementation—and running real multi-threaded SQLite concurrency tests and full TypeScript builds—acted as an immediate guardrail whenever subtle library quirks (such as PyJWT's `iat` check or Vitest/Vite plugin type mismatches) appeared. Every generated file was verified against actual tool output and committed with transparent `Co-authored-by` trailers, while raw AI conversation transcripts are preserved in `prompts/`.
