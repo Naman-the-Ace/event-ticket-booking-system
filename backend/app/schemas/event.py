@@ -1,7 +1,7 @@
 from datetime import datetime
 from typing import Annotated
 
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
 
 from app.core.clock import ensure_utc
 
@@ -20,7 +20,7 @@ class _EventBase(BaseModel):
     category: str = Field(min_length=1, max_length=80)
     starts_at: datetime
     ticket_price: Annotated[float, Field(ge=0)]
-    seats_available: Annotated[int, Field(ge=0)]
+    seats_available: StrictInt = Field(ge=0)
 
     @field_validator("event_code", "name", "venue", "category")
     @classmethod

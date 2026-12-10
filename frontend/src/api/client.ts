@@ -5,8 +5,15 @@ import type { ApiErrorEnvelope } from "../types/api";
 export const TOKEN_STORAGE_KEY = "eventhub_token";
 export const USER_STORAGE_KEY = "eventhub_user";
 
+export function normalizeApiBaseUrl(rawUrl: string): string {
+  return rawUrl
+    .trim()
+    .replace(/\/+$/, "")
+    .replace(/\/api$/, "");
+}
+
 export const apiClient = axios.create({
-  baseURL: import.meta.env.VITE_API_BASE_URL || "http://localhost:8000",
+  baseURL: normalizeApiBaseUrl(import.meta.env.VITE_API_BASE_URL || "http://localhost:8000"),
   headers: {
     "Content-Type": "application/json",
   },
