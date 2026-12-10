@@ -7,9 +7,11 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError
 from app.db.session import get_db
 from app.models.user import User
+from app.repositories.booking_repository import BookingRepository
 from app.repositories.event_repository import EventRepository
 from app.repositories.user_repository import UserRepository
 from app.services.auth_service import AuthService
+from app.services.booking_service import BookingService
 from app.services.event_service import EventService
 
 _bearer_scheme = HTTPBearer(auto_error=False)
@@ -30,6 +32,14 @@ def get_event_service(
 ) -> EventService:
     """Build an EventService wired to request dependencies."""
     return EventService(EventRepository(db), clock)
+
+
+def get_booking_service(
+    db: Session = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> BookingService:
+    """Build a BookingService wired to request dependencies."""
+    return BookingService(BookingRepository(db), EventRepository(db), clock)
 
 
 def get_current_user(
