@@ -48,7 +48,7 @@ def test_settings(tmp_path: Path) -> Settings:
         jwt_secret="test-jwt-secret-key-minimum-32-bytes-long",
         jwt_algorithm="HS256",
         jwt_expire_minutes=60,
-        admin_email="admin@eventhub.test",
+        admin_email="admin@eventhub.demo",
         admin_password="AdminPassword@123",
         admin_name="Test Admin",
         cors_origins="http://localhost:5173",
@@ -86,7 +86,7 @@ def client(
     test_clock: TestClock,
     test_settings: Settings,
 ) -> Generator[TestClient, None, None]:
-    app = create_app()
+    app = create_app(init_db_on_startup=False)
 
     def _override_get_db() -> Generator[Session, None, None]:
         session = session_factory()

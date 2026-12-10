@@ -274,7 +274,7 @@ def test_concurrent_bookings_do_not_oversell_seats(
     admin_user: User,
     regular_user: User,
 ) -> None:
-    app = create_app()
+    app = create_app(init_db_on_startup=False)
 
     def _override_get_db():
         session = session_factory()
@@ -349,7 +349,7 @@ def test_concurrent_cancellations_refund_seats_once(
     admin_user: User,
     regular_user: User,
 ) -> None:
-    app = create_app()
+    app = create_app(init_db_on_startup=False)
 
     def _override_get_db():
         session = session_factory()
