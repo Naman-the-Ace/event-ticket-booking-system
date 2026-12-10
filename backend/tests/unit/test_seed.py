@@ -1,10 +1,10 @@
-from app.services.seed import seed_admin_if_missing, seed_sample_events_if_empty
 from sqlalchemy.orm import Session
 
 from app.core.config import Settings
 from app.core.security import verify_password
 from app.models.event import Event
 from app.models.user import User
+from app.services.seed import seed_admin_if_missing, seed_sample_events_if_empty
 from tests.conftest import TestClock
 
 
