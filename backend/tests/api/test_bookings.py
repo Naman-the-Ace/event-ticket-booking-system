@@ -95,7 +95,13 @@ def test_book_rejects_invalid_ticket_counts_and_insufficient_seats(
 ) -> None:
     event = _create_upcoming_event(client, admin_headers, test_clock, seats_available=4)
 
-    for invalid_payload in [{"tickets": 0}, {"tickets": -2}, {"tickets": 1.5}, {"tickets": True}]:
+    for invalid_payload in [
+        {"tickets": 0},
+        {"tickets": -2},
+        {"tickets": 1.5},
+        {"tickets": True},
+        {"tickets": "2"},
+    ]:
         resp = client.post(
             f"/api/events/{event['id']}/book",
             json=invalid_payload,
@@ -163,12 +169,13 @@ def test_add_seats_is_admin_only_and_increments_inventory(
     )
     assert forbidden.status_code == 403
 
-    invalid = client.post(
-        f"/api/events/{event['id']}/add-seats",
-        json={"seats": 0},
-        headers=admin_headers,
-    )
-    assert invalid.status_code == 422
+    for invalid_seats in [0, -5, 1.5, True, "5"]:
+        invalid = client.post(
+            f"/api/events/{event['id']}/add-seats",
+            json={"seats": invalid_seats},
+            headers=admin_headers,
+        )
+        assert invalid.status_code == 422
 
     added = client.post(
         f"/api/events/{event['id']}/add-seats",

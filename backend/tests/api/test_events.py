@@ -64,6 +64,19 @@ def test_create_event_admin_only_and_unique_code(
     assert duplicate.json()["error"]["code"] == "EVENT_CODE_EXISTS"
 
 
+def test_event_rejects_non_strict_or_negative_seats_available(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    test_clock: TestClock,
+) -> None:
+    for invalid_seats in ["10", True, 1.5, -1]:
+        payload = _event_payload(test_clock, event_code=f"EVT-BAD-{invalid_seats}")
+        payload["seats_available"] = invalid_seats
+        resp = client.post("/api/events", json=payload, headers=admin_headers)
+        assert resp.status_code == 422
+        assert resp.json()["error"]["code"] == "VALIDATION_ERROR"
+
+
 def test_list_events_returns_only_upcoming_ordered_by_starts_at(
     client: TestClient,
     admin_headers: dict[str, str],
