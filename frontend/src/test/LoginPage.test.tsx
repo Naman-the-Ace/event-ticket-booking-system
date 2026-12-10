@@ -1,0 +1,64 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { describe, expect, it, vi } from "vitest";
+
+import { authApi } from "../api/endpoints";
+import { AuthProvider } from "../context/AuthContext";
+import { LoginPage } from "../pages/LoginPage";
+
+vi.mock("../api/endpoints", () => ({
+  authApi: {
+    login: vi.fn(),
+    register: vi.fn(),
+    me: vi.fn(),
+  },
+  eventsApi: {
+    list: vi.fn(),
+    search: vi.fn(),
+  },
+  bookingsApi: {
+    book: vi.fn(),
+    myBookings: vi.fn(),
+    cancel: vi.fn(),
+    addSeats: vi.fn(),
+  },
+}));
+
+describe("LoginPage", () => {
+  it("submits credentials and shows API error message on failure", async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.login).mockRejectedValueOnce({
+      response: {
+        data: {
+          error: {
+            code: "INVALID_CREDENTIALS",
+            message: "Invalid email or password",
+            details: [],
+          },
+        },
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await user.type(screen.getByLabelText(/email/i), "alice@example.com");
+    await user.type(screen.getByLabelText(/password/i), "wrongpass");
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() => {
+      expect(authApi.login).toHaveBeenCalledWith({
+        email: "alice@example.com",
+        password: "wrongpass",
+      });
+    });
+    expect(await screen.findByRole("alert")).toHaveTextContent("Invalid email or password");
+  });
+});
+

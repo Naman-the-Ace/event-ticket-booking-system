@@ -1,0 +1,157 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { bookingsApi, eventsApi } from "../api/endpoints";
+import { AuthContext } from "../context/AuthContext";
+import { DashboardPage } from "../pages/DashboardPage";
+import type { EventItem } from "../types/api";
+
+vi.mock("../api/endpoints", () => ({
+  authApi: {
+    login: vi.fn(),
+    register: vi.fn(),
+    me: vi.fn(),
+  },
+  eventsApi: {
+    list: vi.fn(),
+    search: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
+  bookingsApi: {
+    book: vi.fn(),
+    myBookings: vi.fn(),
+    cancel: vi.fn(),
+    addSeats: vi.fn(),
+  },
+}));
+
+const sampleEvents: EventItem[] = [
+  {
+    id: 1,
+    event_code: "CON-101",
+    name: "Midnight Synthwave",
+    venue: "Echo Arena",
+    category: "concert",
+    starts_at: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+    ticket_price: 50,
+    seats_available: 12,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: 2,
+    event_code: "SPT-102",
+    name: "Sold Out Finals",
+    venue: "National Stadium",
+    category: "sports",
+    starts_at: new Date(Date.now() + 96 * 3600 * 1000).toISOString(),
+    ticket_price: 90,
+    seats_available: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+  {
+    id: 3,
+    event_code: "CNF-103",
+    name: "Already Started Conf",
+    venue: "Old Hall",
+    category: "conference",
+    starts_at: new Date(Date.now() - 3600 * 1000).toISOString(),
+    ticket_price: 30,
+    seats_available: 15,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString(),
+  },
+];
+
+function renderDashboard() {
+  return render(
+    <MemoryRouter>
+      <AuthContext.Provider
+        value={{
+          user: {
+            id: 2,
+            name: "Alice",
+            email: "alice@example.com",
+            role: "user",
+            created_at: new Date().toISOString(),
+          },
+          token: "test-token",
+          loading: false,
+          isAuthenticated: true,
+          isAdmin: false,
+          login: vi.fn(),
+          register: vi.fn(),
+          logout: vi.fn(),
+        }}
+      >
+        <DashboardPage />
+      </AuthContext.Provider>
+    </MemoryRouter>
+  );
+}
+
+describe("DashboardPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(eventsApi.list).mockResolvedValue(sampleEvents);
+  });
+
+  it("renders events, disables book for sold-out or past events, and books tickets", async () => {
+    const user = userEvent.setup();
+    vi.mocked(bookingsApi.book).mockResolvedValueOnce({
+      id: 10,
+      user_id: 2,
+      event_id: 1,
+      tickets: 2,
+      total_price: 100,
+      booked_at: new Date().toISOString(),
+      status: "confirmed",
+      cancelled_at: null,
+      event: sampleEvents[0],
+    });
+
+    renderDashboard();
+
+    expect(await screen.findByText("Midnight Synthwave")).toBeInTheDocument();
+    expect(screen.getByText("Sold Out Finals")).toBeInTheDocument();
+    expect(screen.getByText("Already Started Conf")).toBeInTheDocument();
+
+    const bookButtons = screen.getAllByRole("button", { name: /^book$/i });
+    expect(bookButtons[0]).toBeEnabled();
+    expect(bookButtons[1]).toBeDisabled();
+    expect(bookButtons[2]).toBeDisabled();
+
+    await user.click(bookButtons[0]);
+    const qtyInput = screen.getByLabelText(/tickets/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, "2");
+    await user.click(screen.getByRole("button", { name: /confirm booking/i }));
+
+    await waitFor(() => {
+      expect(bookingsApi.book).toHaveBeenCalledWith(1, 2);
+    });
+  });
+
+  it("calls search endpoint when search filters are applied", async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.search).mockResolvedValueOnce([sampleEvents[0]]);
+
+    renderDashboard();
+    await screen.findByText("Midnight Synthwave");
+
+    await user.type(screen.getByPlaceholderText(/search by event name/i), "Synthwave");
+    await user.click(screen.getByRole("button", { name: /search/i }));
+
+    await waitFor(() => {
+      expect(eventsApi.search).toHaveBeenCalledWith(
+        expect.objectContaining({ name: "Synthwave" })
+      );
+    });
+  });
+});
+

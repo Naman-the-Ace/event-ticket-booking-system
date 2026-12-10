@@ -1,0 +1,115 @@
+import { render, screen, waitFor } from "@testing-library/react";
+import userEvent from "@testing-library/user-event";
+import { MemoryRouter } from "react-router-dom";
+import { beforeEach, describe, expect, it, vi } from "vitest";
+
+import { bookingsApi, eventsApi } from "../api/endpoints";
+import { AuthContext } from "../context/AuthContext";
+import { AdminPage } from "../pages/AdminPage";
+import type { EventItem } from "../types/api";
+
+vi.mock("../api/endpoints", () => ({
+  authApi: { login: vi.fn(), register: vi.fn(), me: vi.fn() },
+  eventsApi: {
+    list: vi.fn(),
+    search: vi.fn(),
+    create: vi.fn(),
+    update: vi.fn(),
+    remove: vi.fn(),
+  },
+  bookingsApi: {
+    book: vi.fn(),
+    myBookings: vi.fn(),
+    cancel: vi.fn(),
+    addSeats: vi.fn(),
+  },
+}));
+
+const existingEvent: EventItem = {
+  id: 5,
+  event_code: "EVT-500",
+  name: "Existing Gala",
+  venue: "Town Hall",
+  category: "theatre",
+  starts_at: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
+  ticket_price: 75,
+  seats_available: 40,
+  created_at: new Date().toISOString(),
+  updated_at: new Date().toISOString(),
+};
+
+describe("AdminPage", () => {
+  beforeEach(() => {
+    vi.clearAllMocks();
+    vi.mocked(eventsApi.list).mockResolvedValue([existingEvent]);
+  });
+
+  it("allows admin to create an event and add seats", async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.create).mockResolvedValueOnce({
+      ...existingEvent,
+      id: 6,
+      event_code: "EVT-600",
+      name: "New Tech Expo",
+    });
+    vi.mocked(bookingsApi.addSeats).mockResolvedValueOnce({
+      ...existingEvent,
+      seats_available: 65,
+    });
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider
+          value={{
+            user: {
+              id: 1,
+              name: "Admin",
+              email: "admin@eventhub.demo",
+              role: "admin",
+              created_at: new Date().toISOString(),
+            },
+            token: "admin-token",
+            loading: false,
+            isAuthenticated: true,
+            isAdmin: true,
+            login: vi.fn(),
+            register: vi.fn(),
+            logout: vi.fn(),
+          }}
+        >
+          <AdminPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Existing Gala")).toBeInTheDocument();
+
+    await user.type(screen.getByLabelText(/event code/i), "EVT-600");
+    await user.type(screen.getByLabelText(/event name/i), "New Tech Expo");
+    await user.type(screen.getByLabelText(/venue/i), "Expo Center");
+    await user.type(screen.getByLabelText(/ticket price/i), "120");
+    await user.type(screen.getByLabelText(/seats available/i), "50");
+    await user.click(screen.getByRole("button", { name: /create event/i }));
+
+    await waitFor(() => {
+      expect(eventsApi.create).toHaveBeenCalledWith(
+        expect.objectContaining({
+          event_code: "EVT-600",
+          name: "New Tech Expo",
+          venue: "Expo Center",
+        })
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: /\+ add seats/i }));
+    const seatsInput = screen.getByLabelText(/seats to add/i);
+    await user.clear(seatsInput);
+    await user.type(seatsInput, "25");
+    await user.click(screen.getByRole("button", { name: /confirm seats/i }));
+
+    await waitFor(() => {
+      expect(bookingsApi.addSeats).toHaveBeenCalledWith(5, 25);
+    });
+  });
+});
+
