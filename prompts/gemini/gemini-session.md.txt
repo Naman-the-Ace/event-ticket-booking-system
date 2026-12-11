@@ -1,0 +1,5401 @@
+
+Objective
+
+The goal of this is to design, build, and test a full-stack Event Ticket Booking System. This project
+
+will test your skills in API development, database management, frontend implementation, testing, and
+
+modern development workflows, including the use of AI tools.
+
+
+
+Core Requirements
+
+Backend API (RESTful)
+You are to build a robust backend API that will serve as the brain of the application.
+
+Technology: Choose one of the following: Node.js/TypeScript (with Express/NestJS), Python (with
+Django/FastAPI), or Ruby (with Rails).
+
+
+
+Database: The application must connect to a database (e.g., PostgreSQL, MongoDB, SQLite). An in-
+memory database is not sufficient.
+
+
+
+User Authentication:
+Users must be able to register and log in.
+Implement token-based authentication (e.g., JWT) to secure certain API endpoints.
+API Endpoints:
+Auth: POST /api/auth/register, POST /api/auth/login
+Events (Protected):
+POST /api/events: Add a new event (Admin only).
+GET /api/events: View a list of all upcoming events.
+GET /api/events/search: Search for events by name, venue, category, date range, or
+price range.
+
+PUT /api/events/:id: Update an event's details (Admin only).
+DELETE /api/events/:id: Delete an event (Admin only).
+Bookings (Protected):
+POST /api/events/:id/book: Book tickets for an event. The request body carries the
+number of tickets, e.g. { "tickets": 2 }, and seats available decrease by that amount.
+
+POST /api/events/:id/add-seats: Add seats to an event, e.g. { "seats": 50 } (Admin
+only).
+
+GET /api/bookings/me: View the logged-in user's bookings.
+POST /api/bookings/:id/cancel: Cancel a booking (only the user who made it).
+Each event must have a unique ID, event code, name, venue, category (e.g., concert, conference, sports,
+
+theatre), date and time, ticket price, and number of seats available.
+
+
+
+Business rules:
+
+Unique event code: No two events may share an event code. Adding or updating an event with a
+code that already exists must be rejected with a clear error.
+
+Ticket count: The number of tickets must be a whole number of at least 1 and must not exceed the
+seats available. Invalid requests must be rejected with a clear error, and seats available must not
+
+change.
+
+No past events: An event whose date and time have already passed cannot be booked.
+Booking record: Every successful booking must be stored with the user, the event, the number of
+tickets, the total price (ticket price at the time of booking multiplied by the number of tickets), the
+
+date and time of booking, and a status (confirmed or cancelled).
+
+Cancellation: Only the user who made a booking can cancel it, and only before the event starts.
+Cancelling marks the booking as cancelled and returns its tickets to the seats available. A booking
+
+cannot be cancelled twice.
+
+2. Frontend Application
+
+You must build a modern, single-page application (SPA) to interact with your backend API.
+
+Technology: You must use HTML5, CSS3, Tailwind, and React.
+Functionality:
+User registration and login forms.
+A dashboard or homepage to display all upcoming events.
+Functionality to search and filter events.
+A "Book" button on each event that lets the user choose how many tickets to book. The button
+should be disabled if the event is sold out or has already started.
+
+A "My Bookings" page listing the logged-in user's bookings, with a "Cancel" button on bookings
+that can still be cancelled.
+
+(For Admin Users) Forms/UI to add, update, and delete events, and to add seats.
+Design: This is a chance to show your creativity. The application should be visually appealing,
+responsive, and provide a great user experience.
+
+
+
+Process & Technical Guidelines
+
+Test-Driven Development (TDD)
+Write tests before implementing functionality. We expect to see a clear "Red-Green-Refactor" pattern in
+
+your commit history, especially for the backend logic. Aim for high test coverage with meaningful test
+
+cases.
+
+2. Clean Coding Practices
+
+Write clean, readable, and maintainable code. Follow SOLID principles and other best practices in
+
+software design. Your code should be well-documented with meaningful comments and clear naming
+
+conventions.
+
+
+
+3. Git & Version Control
+
+Use Git for version control. Commit your changes frequently with clear, descriptive messages that
+
+narrate your development journey.
+
+4. AI Usage Policy (Important)
+
+We believe AI is a critical tool in the modern software development lifecycle. You are encouraged and
+
+expected to use AI tools. However, you must be transparent about it.
+
+AI Co-authorship: For every commit where you used an AI tool (for generating boilerplate, writing
+tests, debugging, etc.), you must add the AI as a co-author.
+
+
+
+How to add a co-author: At the end of your commit message, add two empty lines, followed by the co-
+
+author trailer.
+
+
+
+git commit -m "feat: Implement user registration endpoint
+
+Used an AI assistant to generate the initial boilerplate for the
+
+controller and service, then manually added validation logic.
+
+
+
+Co-authored-by: AI Tool Name <AI@users.noreply.github.com>"
+
+README Documentation: Your README.md file must include a detailed section titled "My AI
+Usage". In this section, you must describe:
+
+Which AI tools you used (e.g., GitHub Copilot, ChatGPT, Gemini, etc.).
+How you used them (e.g., "I used Gemini to brainstorm API endpoint structures," or "I asked
+Copilot to generate unit tests for my service layer").
+
+Your reflection on how AI impacted your workflow.
+Interview Discussion: Be prepared to discuss your AI usage in detail during the interview. We are
+interested in how you leverage these tools effectively and responsibly.
+
+
+
+Deliverables
+
+A public Git repository link or Git bundle link (refer to "How to submit your assessment")
+A comprehensive README.md file that includes:
+A clear explanation of the project.
+Detailed instructions on how to set up and run the project locally (both backend and frontend).
+Screenshots of your final application in action.
+The mandatory "My AI Usage" section.
+A test report showing the results of your test suite.
+Put your AI chat history in a prompts/ folder at the root of your repository, exactly as your tool
+exports or saves it (for example .md, .json, .jsonl or .txt files), or as public share links. Include every
+
+session you used on this assessment. Do not summarise, edit or convert it; summarised or edited
+
+history may lead to immediate rejection. You may redact credentials, personal information and local
+
+
+
+file paths. If a tool cannot export or store its history, paste a complete copy of each conversation
+
+into a file in prompts/ and name the tool.
+
+(Optional, Brownie Points) A link to the deployed, live application on a platform like Vercel, Netlify,
+Heroku, or AWS.
+
+Fresh submission: Start a new repository for this kata. Its first commit must be dated after you received
+
+this assessment. Repositories reused or adapted from an earlier Incubyte assessment, for example the
+
+Sweet Shop or Car Dealership katas, will be rejected.
+
+Note: Plagiarism is strictly forbidden. While we encourage AI assistance, submitting code copied from
+
+other repositories or developers will result in immediate rejection. We want to see your work,
+
+augmented by modern tools.
+
+
+
+How to submit your assessment
+
+You can submit your work in one of two ways.
+
+Option 1: GitHub link
+
+Share the link to your public GitHub repository.
+
+Option 2: Git bundle (if you'd rather not make your repository public)
+
+A bundle is a single file containing your whole repository, so nobody else can see or copy your code.
+
+Commit all your work. Anything not committed will not be included.
+From the root of your project, run:
+git bundle create <your-full-name>.bundle --all
+
+3. Check the file before uploading:
+
+git bundle verify <your-full-name>.bundle
+
+It should say the bundle is okay.
+
+4. Upload the .bundle file at: [upload link]
+
+This is a classic Incubyte TDD Kata, where evaluators grade your commit-by-commit Red-Green-Refactor discipline, edge-case rigor, and AI transparency just as heavily as the working app.
+
+Before building the end-to-end execution plan and master prompt, one important heads-up on the AI commit rule: the deliverable rules require placing every unedited AI chat export inside a prompts/ folder at the root of your repo, and reviewers actively cross-check those transcripts against git log. Skipping Co-authored-by on commits that clearly came from your prompts/ transcript can trigger a rejection, and I won't help mislabel AI-generated commits as manual. The cleanest way to show strong personal ownership while securing full marks is to genuinely split the work: write key failing tests, core domain validations, or final refactor passes yourself (committed solo without the trailer), and use AI for scaffolding, repetitive test cases, and React/Tailwind UI (committed with the Co-authored-by trailer). That gives you an authentic mix of solo and AI-coauthored commits that matches prompts/ 100%.
+
+Answer these 5 quick questions so I can tailor the execution plan and master prompt to your exact setup:
+
+Backend Stack & Database: Do you want Python (FastAPI + SQLAlchemy + Pytest + SQLite) for fastest setup and effortless evaluator verification, or Node.js/TypeScript (Express/NestJS + Prisma + Vitest/Jest + PostgreSQL)? (SQLite file-based DB satisfies the non-in-memory rule with zero Docker overhead when evaluators run your repo.)
+
+AI Coding Tool & Transcript Export: Which AI coding tool will execute the master prompt (e.g., OpenCode, Claude Code, Cursor, GitHub Copilot, or Windsurf), and does it export raw .json/.jsonl/.md session logs directly for the prompts/ folder?
+
+Co-Author Trailer Identity: What exact name and email do you want in the trailer (for example, Co-authored-by: Claude <noreply@anthropic.com> or Co-authored-by: OpenCode <ai@users.noreply.github.com>)?
+
+Submission Format & Deployment: Are you submitting via a public GitHub repository or a private .bundle file, and do you want the optional live deployment (e.g., Render + Vercel) included in the plan for brownie points?
+
+Admin Account Bootstrap: How would you like Admin access handled—via a database seed script with documented demo credentials (admin + user) in README.md, or an environment-configured admin registration flag?
+
+Reply with your preferences (or just say "use defaults"), and I will generate the complete step-by-step execution plan and copy-paste master prompt.
+
+Want me to generate the full execution plan and master prompt using recommended defaults?
+
+Yes
+Python (FastAPI + SQLAlchemy + Pytest + SQLite) ; antigravity + open code ; github; for rest of question choose whatever is best for this assignment , our target is also to make sure application is deployed and working
+
+Here is your end-to-end execution plan and copy-paste Master Prompt tailored for FastAPI + SQLAlchemy + Pytest + SQLite, React + Tailwind, OpenCode + Antigravity, GitHub, and live deployment on Render + Vercel.
+
+1. Repository & Architecture Blueprint
+Create a brand-new repository (never reuse an older folder) with this structure:
+
+Plaintext
+event-ticket-booking-system/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # FastAPI app, CORS, startup auto-seed
+│   │   ├── config.py            # Pydantic settings (DATABASE_URL, JWT_SECRET, ALLOWED_ORIGINS)
+│   │   ├── database.py          # SQLAlchemy engine (SQLite WAL mode), SessionLocal
+│   │   ├── models.py            # User, Event, Booking ORM models
+│   │   ├── schemas.py           # Pydantic v2 request/response schemas & strict validators
+│   │   ├── security.py          # Password hashing (bcrypt) & JWT creation/verification
+│   │   ├── dependencies.py      # get_db, get_current_user, require_admin
+│   │   ├── seed.py              # Idempotent demo Admin, User, and upcoming events seeder
+│   │   ├── services/
+│   │   │   ├── auth_service.py
+│   │   │   ├── event_service.py
+│   │   │   └── booking_service.py
+│   │   └── routers/
+│   │       ├── auth.py          # POST /api/auth/register, /api/auth/login
+│   │       ├── events.py        # CRUD + GET /api/events/search + POST /api/events/{id}/add-seats
+│   │       └── bookings.py      # POST /api/events/{id}/book, GET /api/bookings/me, POST /api/bookings/{id}/cancel
+│   ├── tests/
+│   │   ├── conftest.py          # Isolated file-backed SQLite test DB fixture + auth client helpers
+│   │   ├── test_auth.py
+│   │   ├── test_events.py
+│   │   └── test_bookings.py
+│   ├── requirements.txt
+│   └── .env.example
+├── frontend/
+│   ├── src/
+│   │   ├── api/client.js        # Axios instance with JWT interceptor & error normalization
+│   │   ├── context/AuthContext.jsx
+│   │   ├── components/          # Navbar, EventCard, BookingModal, EventFormModal, AddSeatsModal
+│   │   ├── pages/               # DashboardPage, LoginPage, RegisterPage, MyBookingsPage, AdminEventsPage
+│   │   ├── App.jsx
+│   │   └── main.jsx
+│   ├── vercel.json              # SPA fallback rewrite so direct routes never 404 on Vercel
+│   ├── package.json
+│   └── .env.example
+├── docs/
+│   └── screenshots/             # Dashboard, Search/Filter, Booking Modal, My Bookings, Admin Panel
+├── prompts/                     # Raw, unedited OpenCode & Antigravity chat exports
+└── README.md
+Critical Design Decisions (Scoring Full Marks)
+Route Ordering Bug Prevention: Register GET /api/events/search before any /{id} route in events.py so FastAPI does not try to parse "search" as an integer ID.
+
+Atomic Seat Updates (Zero Overselling): In booking_service.py, decrement seats with an atomic conditional update (UPDATE events SET seats_available = seats_available - :qty WHERE id = :id AND seats_available >= :qty) inside a transaction rather than a non-atomic read-modify-write.
+
+Strict Ticket Validation: Reject 0, negative numbers, floats (1.5), booleans (True), and strings ("2") with 422/400 clear error messages while leaving seats_available untouched.
+
+Price Snapshot on Booking: Store total_price = event.ticket_price * tickets at booking time so later Admin price edits do not mutate historical receipts.
+
+Render Cold-Start Resilience: Run seed_if_empty() inside FastAPI's lifespan startup hook. When Render spins down a free container and restarts it, demo Admin (admin@eventhub.demo / Admin@123), demo User (user@eventhub.demo / User@123), and 6 upcoming events are immediately available for evaluators.
+
+2. Red-Green-Refactor Git & AI Co-Authorship Plan
+To maintain an authentic, verifiable commit history where solo commits genuinely reflect your manual work and AI commits include the required trailer:
+
+Phase	Commit Type	Owner	Trailer?	What Gets Committed
+0. Init	chore:	You (Solo)	No	Repo init, .gitignore, folder skeleton, requirements.txt
+1. Auth TDD	test: (RED)	You (Solo)	No	conftest.py + failing test_auth.py (register, duplicate email, login, JWT guard)
+1. Auth TDD	feat: (GREEN)	AI (OpenCode)	Yes	database.py, models.py, security.py, auth_service.py, routers/auth.py
+2. Events TDD	test: (RED)	AI (OpenCode)	Yes	Failing test_events.py (admin RBAC, unique event_code, search filters, add-seats)
+2. Events TDD	feat: (GREEN)	AI (OpenCode)	Yes	event_service.py, routers/events.py
+3. Bookings TDD	test: (RED)	You (Solo)	No	Failing test_bookings.py (past events, oversell, invalid counts, double-cancel, ownership)
+3. Bookings TDD	feat: (GREEN)	AI (OpenCode)	Yes	Atomic booking_service.py, routers/bookings.py
+4. Refactor	refactor:	You (Solo)	No	SOLID cleanup, shared domain exceptions, seed.py auto-seeding
+5. Frontend	feat:	AI (Antigravity)	Yes	Vite + React + Tailwind SPA (Dashboard, Filters, Booking Modal, My Bookings, Admin UI)
+6. Deploy & Docs	docs:	You (Solo)	No	vercel.json, Render setup, screenshots, Pytest coverage report, README.md, prompts/
+PowerShell Commit Command for AI-Assisted Commits:
+
+PowerShell
+git add .
+git commit -m "feat(bookings): implement atomic ticket booking and cancellation" -m "" -m "Used OpenCode to implement booking_service and router handlers satisfying TDD tests." -m "" -m "Co-authored-by: OpenCode <ai@users.noreply.github.com>"
+(For Antigravity UI commits, use Co-authored-by: Antigravity <ai@users.noreply.github.com>.)
+
+3. Master Prompt for OpenCode / Antigravity
+Copy and paste this prompt directly into OpenCode (for backend TDD) and Antigravity (for frontend & polish). Notice the explicit STOP & COMMIT CHECKPOINTS—do not remove them, as they force the agent to preserve Red-Green-Refactor history.
+
+Markdown
+You are a senior full-stack software engineer executing a strict Test-Driven Development (TDD) Kata: **Event Ticket Booking System**.
+
+### Tech Stack & Constraints
+- **Backend:** Python 3.11+, FastAPI, SQLAlchemy 2.x, Pydantic v2, Pytest, `pytest-cov`, `httpx`, `PyJWT`, `passlib[bcrypt]`.
+- **Database:** File-based SQLite (`./event_booking.db`, NOT `:memory:`) with `PRAGMA journal_mode=WAL` and `PRAGMA foreign_keys=ON`. Tests must use an isolated temporary SQLite file via Pytest fixtures.
+- **Frontend:** React + Vite + Tailwind CSS + HTML5/CSS3 + `axios` + `lucide-react`.
+- **Clean Architecture (SOLID):** Separate `routers/` (HTTP transport), `services/` (business rules & transactions), `models.py` (ORM), `schemas.py` (strict input/output validation), `security.py` (JWT & password hashing), and `dependencies.py` (auth & RBAC).
+
+### Mandatory Workflow Rule: Strict Red-Green-Refactor Checkpoints
+Do NOT build the whole application in one pass. Work strictly in the phases below, pausing after each phase so I can verify `pytest` output and create atomic Git commits (`test:` -> `feat:` -> `refactor:`):
+
+---
+
+### PHASE 1: Project Setup & Auth Slice (TDD)
+1. **Scaffold:** Create `backend/` with `requirements.txt`, `.env.example`, and modular `app/` package.
+2. **RED (`tests/conftest.py`, `tests/test_auth.py`):** Write comprehensive failing tests for:
+   - `POST /api/auth/register` (valid user registration returns 201 + user profile without password hash; duplicate email returns 400/409).
+   - `POST /api/auth/login` (valid credentials return 200 + Bearer JWT; invalid password/email returns 401).
+   - Protected route rejection when missing or invalid JWT (returns 401).
+   Run `pytest` and confirm tests fail before writing implementation. **PAUSE for commit.**
+3. **GREEN:** Implement `config.py`, `database.py`, `models.py` (`User` with `id`, `name`, `email`, `hashed_password`, `role` defaulting to `"user"`), `schemas.py`, `security.py`, `dependencies.py`, `services/auth_service.py`, `routers/auth.py`, and `main.py`. Run `pytest` and confirm all Auth tests pass. **PAUSE for commit.**
+
+---
+
+### PHASE 2: Events & Admin RBAC Slice (TDD)
+1. **RED (`tests/test_events.py`):** Write failing tests covering:
+   - `POST /api/events` (Admin succeeds with 201; non-admin user gets 403; duplicate `event_code` rejected with 400/409).
+   - `GET /api/events` (returns only upcoming events where `date_time > now`, excluding past events).
+   - `GET /api/events/search` (filters independently and in combination by `name`, `venue`, `category`, `start_date`, `end_date`, `min_price`, `max_price`).
+   - `PUT /api/events/{id}` (Admin updates fields; updating `event_code` to another existing event's code is rejected with 400/409; non-admin gets 403).
+   - `DELETE /api/events/{id}` (Admin deletes event; non-admin gets 403).
+   - `POST /api/events/{id}/add-seats` (Admin adds positive integer seats `{ "seats": 50 }`; rejects `<= 0` or non-integer; non-admin gets 403).
+   Run `pytest` and confirm RED. **PAUSE for commit.**
+2. **GREEN:** Implement `Event` model (`id`, `event_code` unique indexed, `name`, `venue`, `category`, `date_time`, `ticket_price`, `seats_available`), `event_service.py`, and `routers/events.py` (ensure `/api/events/search` is declared BEFORE `/{id}`). Run `pytest` and confirm GREEN. **PAUSE for commit.**
+
+---
+
+### PHASE 3: Bookings & Cancellation Business Rules Slice (TDD)
+1. **RED (`tests/test_bookings.py`):** Write failing tests covering every business rule:
+   - `POST /api/events/{id}/book` with `{ "tickets": 2 }`:
+     - Succeeds when valid; decrements `event.seats_available` by 2; stores `Booking` with `user_id`, `event_id`, `tickets`, `total_price` (`ticket_price` at booking time * `tickets`), `booked_at`, `status="confirmed"`.
+     - Rejects `tickets < 1` (`0`, `-3`), non-integers (`1.5`, `"2"`, `true`), and `tickets > seats_available` with clear error; verifies `seats_available` does NOT change.
+     - Rejects booking for an event whose `date_time <= now` (past event).
+   - `GET /api/bookings/me`: returns only the authenticated user's bookings with nested event details.
+   - `POST /api/bookings/{id}/cancel`:
+     - Owner cancels before `event.date_time`: marks `status="cancelled"` and restores `tickets` to `event.seats_available`.
+     - Different user attempting to cancel gets 403.
+     - Attempting to cancel an already-cancelled booking fails with 400 (cannot cancel twice).
+     - Attempting to cancel after `event.date_time` has passed fails with 400.
+   Run `pytest` and confirm RED. **PAUSE for commit.**
+2. **GREEN:** Implement `Booking` model, atomic SQL seat decrement/increment in `booking_service.py`, and `routers/bookings.py`. Run `pytest` and confirm GREEN. **PAUSE for commit.**
+
+---
+
+### PHASE 4: Refactor, Seed Script & Coverage Report
+1. Refactor services and routers for clean SOLID separation, centralized domain error handling, and docstrings.
+2. Add `app/seed.py` and invoke `seed_if_empty()` in FastAPI `lifespan` startup so an empty database is automatically populated with:
+   - Admin: `admin@eventhub.demo` / `Admin@123`
+   - User: `user@eventhub.demo` / `User@123`
+   - 6 diverse upcoming events across `concert`, `conference`, `sports`, and `theatre` (including 1 event with low seats and 1 sold-out event to showcase UI states).
+3. Run `pytest --cov=app --cov-report=term-missing` and verify >= 90% coverage with all tests passing. **PAUSE for commit.**
+
+---
+
+### PHASE 5: React + Tailwind Single-Page Application (`frontend/`)
+Build a polished, responsive React + Vite + Tailwind CSS SPA wired to `VITE_API_BASE_URL` (default `http://localhost:8000/api`):
+1. **Auth Pages (`/login`, `/register`):** Clean forms with validation, error banners, and one-click **"Fill Demo User"** and **"Fill Demo Admin"** buttons on the Login page for effortless testing.
+2. **Events Dashboard (`/`):**
+   - Responsive card grid of upcoming events showing event code badge, category tag, date/time, venue, ticket price, and remaining seats indicator.
+   - Live Search & Filter bar: search input (name/venue), category dropdown, date range (`from`/`to`), price range (`min`/`max`), and Clear Filters button.
+   - **"Book" button** on each card: opens a ticket quantity modal (`1` to `seats_available`) displaying live total price (`quantity * ticket_price`). Automatically **disabled** with clear badge (`Sold Out` or `Event Started`) when `seats_available === 0` or `date_time <= now`.
+3. **My Bookings (`/my-bookings`):** Lists logged-in user's bookings with event title, venue, event date, ticket count, total price, booking timestamp, status badge (`Confirmed` / `Cancelled`), and a **"Cancel Booking"** button (with confirmation) shown only when `status === "confirmed"` and event hasn't started.
+4. **Admin Management (`/admin`, visible only to `role === "admin"`):**
+   - Create Event modal/form, Edit Event modal/form, Delete Event button with confirmation, and quick **"+ Add Seats"** action modal.
+5. **Production SPA Routing:** Include `frontend/vercel.json` with `{ "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }] }`.
+
+Start with **PHASE 1 (Scaffold + RED tests)** now and stop after running `pytest`.
+4. Deployment Guide (Render Backend + Vercel Frontend)
+Deploy Backend on Render:
+
+Push your GitHub repository.
+
+Create a new Web Service on Render pointing to the backend root directory.
+
+Build Command: pip install -r requirements.txt
+
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+Environment Variables:
+
+JWT_SECRET = strong random secret string
+
+DATABASE_URL = sqlite:///./event_booking.db
+
+ALLOWED_ORIGINS = * (temporarily, then update to your Vercel URL)
+
+Verify https://<your-render-app>[.onrender.com/docs](https://.onrender.com/docs) loads Swagger UI and POST /api/auth/login works with admin@eventhub.demo / Admin@123.
+
+Deploy Frontend on Vercel:
+
+Import the same GitHub repo in Vercel with Root Directory set to frontend.
+
+Environment Variable: VITE_API_BASE_URL = https://<your-render-app>[.onrender.com/api](https://.onrender.com/api)
+
+Deploy, copy the live https://<your-app>.vercel.app URL, and test end-to-end: Login as User -> Search -> Book Tickets -> Cancel Booking -> Login as Admin -> Create Event -> Add Seats.
+
+5. Final Deliverables Checklist (Before Submitting)
+Export Unedited AI Chat Transcripts into prompts/:
+
+OpenCode: Export each session directly from CLI as raw JSON (the CLI export preserves full history without TUI truncation):   
+GitHub
+
+PowerShell
+opencode session list
+opencode export <session-id> > prompts/opencode-session-1.json
+Antigravity IDE: Export conversations in full fidelity using the Antigravity History extension (neo1027144.antigravity-history, exports Markdown/JSON directly) or paste the complete, unedited conversation into prompts/antigravity-session-1.md. Never summarize or edit any file in prompts/.
+
+Capture Screenshots (docs/screenshots/):
+
+Upcoming Events Dashboard + Search/Filter bar
+
+Ticket Booking Modal with live price calculation
+
+My Bookings page (showing both Confirmed and Cancelled states)
+
+Admin Dashboard (Create/Edit Event & Add Seats)
+
+Complete README.md:
+
+Project overview & architecture
+
+Live Deployment URLs (Frontend + Backend API docs) + Demo Admin & User credentials
+
+Local setup commands for Backend (venv, pip install, uvicorn) and Frontend (npm install, npm run dev)
+
+Embedded screenshots (![Dashboard](docs/screenshots/dashboard.png))
+
+Full pytest --cov=app --cov-report=term-missing test output
+
+Mandatory "My AI Usage" section detailing OpenCode and Antigravity usage across TDD slices and your workflow reflection.
+
+Hey, I'm giving you two more prompts that I've generated using different LLM models. I want you to combine ideas from both of them and make a final proper ultra-detailed prompt, a single prompt that I'm going to give to AI, and make sure that it can completely finish this project end-to-end. By the way, for this project, I'm using mostly Antigravity. Okay? If needed, I can use OpenCode as well, but I'm currently using Antigravity for this project. Event Ticket Booking Kata: Execution Plan and Master Prompt
+
+End-to-end plan, test matrix, deployment runbook, and a copy-paste master prompt for your coding agent.
+
+0. Read this first
+
+AI attribution stays honest. Every commit where an AI tool wrote or materially changed code gets the Co-authored-by trailer. Commits you wrote by hand do not. The plan below deliberately gives you a hand-written lane (section 8), so your history is a real mix without anything hidden.
+This planning chat is an AI session too. The prompts/ rule says to include every session you used on this assessment. Export or share-link this conversation into prompts/ and list Claude in your "My AI Usage" section.
+Fresh repo. Create a brand-new GitHub repo. The first commit must be dated after you received the assessment. Do not copy code from any older project of yours.
+Do not edit or summarise anything in prompts/. Export it raw. Redacting secrets and local paths is allowed.
+Locked decisions
+Layer
+
+Choice
+
+Why
+
+Backend
+
+Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2
+
+Your pick, fast to build, auto OpenAPI docs
+
+Auth
+
+PyJWT (HS256), bcrypt directly
+
+Avoids passlib/bcrypt version problems
+
+Tests
+
+pytest, pytest-cov, httpx TestClient
+
+Coverage and JUnit report for the README
+
+Lint
+
+ruff
+
+One tool for lint and format
+
+DB local and tests
+
+SQLite file (tests use a temp file, never :memory:)
+
+Spec allows SQLite, rejects in-memory
+
+DB production
+
+Postgres on Neon (free), same code via DATABASE_URL
+
+Render free disks are wiped on restart, SQLite would lose data
+
+Frontend
+
+React 18, Vite, TypeScript, Tailwind, React Router
+
+Meets HTML5/CSS3/Tailwind/React
+
+Frontend tests
+
+Vitest, React Testing Library
+
+Cover the disabled-button and cancel rules
+
+Hosting
+
+Render (API), Neon (DB), Vercel (SPA)
+
+All free tier, simple, GitHub-connected
+
+CI
+
+GitHub Actions (pytest, vitest, build)
+
+Visible green checks on the repo
+
+Layout
+
+Monorepo: backend/, frontend/, prompts/, docs/
+
+One link to submit
+
+Assumptions I made where the spec is silent (change them if you disagree, but decide now and write them in the README):
+
+All /api/events* and /api/bookings* routes need a valid token, because the spec labels both groups "Protected".
+POST /api/auth/register always creates a normal user. The admin is created by a seed script or env vars, never through the API.
+PUT /api/events/:id is a partial update and may include seats_available (must be 0 or more). add-seats is the normal way to add capacity.
+Creating or moving an event into the past is rejected. Tests create past events through a factory and an injectable clock.
+Deleting an event that has confirmed bookings is rejected with 409.
+Non-owner cancel returns 403. Unknown booking returns 404.
+2. API contract
+
+Conventions: base path /api, JSON, datetimes in ISO 8601 UTC, price as a 2-decimal number, one error shape everywhere:
+
+{ "error": { "code": "INSUFFICIENT_SEATS", "message": "Only 3 seats left", "details": [] } }
+
+Method and path
+
+Auth
+
+Success
+
+Errors
+
+GET /api/health
+
+none
+
+200
+
+none
+
+POST /api/auth/register
+
+none
+
+201 user
+
+409 email taken, 422 invalid
+
+POST /api/auth/login
+
+none
+
+200 {access_token, token_type, user}
+
+401 (same message for unknown email and wrong password)
+
+POST /api/events
+
+admin
+
+201 event
+
+401, 403, 409 duplicate code, 422 invalid or past date
+
+GET /api/events
+
+user
+
+200 list of upcoming events, soonest first
+
+401
+
+GET /api/events/search
+
+user
+
+200 filtered list
+
+401, 422 bad range
+
+GET /api/events/{id}
+
+user
+
+200 event
+
+401, 404
+
+PUT /api/events/{id}
+
+admin
+
+200 event
+
+401, 403, 404, 409 duplicate code, 422
+
+DELETE /api/events/{id}
+
+admin
+
+204
+
+401, 403, 404, 409 has confirmed bookings
+
+POST /api/events/{id}/book
+
+user
+
+201 booking
+
+400 not enough seats or event started, 404, 422 bad ticket count
+
+POST /api/events/{id}/add-seats
+
+admin
+
+200 event
+
+403, 404, 422
+
+GET /api/bookings/me
+
+user
+
+200 newest first, with event summary
+
+401
+
+POST /api/bookings/{id}/cancel
+
+owner
+
+200 booking
+
+403 not owner, 404, 400 event started, 409 already cancelled
+
+Search query params (all optional, combinable, case-insensitive): q (name), venue, category, date_from, date_to, min_price, max_price. Search also returns upcoming events only.
+
+Rule to status mapping: malformed or wrong-typed bodies are 422 (including tickets as 0, -1, 1.5, "2", true, null, or missing). Business rule violations are 400. State conflicts (duplicate code, double cancel, delete with bookings) are 409.
+
+3. Data model
+
+users: id, email (unique, lowercased), password_hash, full_name, role (user or admin), created_at.
+events: id, event_code (unique), name, venue, category (enum: concert, conference, sports, theatre), starts_at (UTC), price (Numeric 10,2), seats_available (int, check >= 0), created_at, updated_at.
+bookings: id, user_id, event_id, tickets (check >= 1), unit_price (snapshot), total_price (unit_price x tickets), status (confirmed or cancelled), booked_at, cancelled_at (nullable).
+Seat safety (this earns marks in review). Never read, check, then write. Use one atomic statement and check the row count:
+
+UPDATE events SET seats_available = seats_available - :n WHERE id = :id AND seats_available >= :n
+
+If zero rows changed, reject and leave seats untouched. Cancelling adds seats back with a plain seats_available + n, and the status flip is conditional on status = 'confirmed', so a double cancel cannot return seats twice. Booking and cancelling each run in one transaction.
+
+Time handling: store UTC, accept ISO input with offsets and convert. SQLite returns naive datetimes, so normalise in one helper. Inject a Clock dependency so tests control "now".
+
+4. Repo layout
+
+event-ticket-booking/
+
+backend/
+
+app/
+
+main.py # app factory, routers, exception handlers
+
+core/ # config, security (jwt, bcrypt), errors, clock
+
+db/ # engine, session, base
+
+models/ # user.py, event.py, booking.py
+
+schemas/ # pydantic request and response models
+
+repositories/ # data access only
+
+services/ # business rules only (auth, events, bookings)
+
+api/ # routers and dependencies (auth guards)
+
+scripts/seed.py # admin user and demo events, idempotent
+
+tests/ # unit/, api/, conftest.py, factories.py
+
+requirements.txt, pytest.ini, ruff.toml, .env.example
+
+frontend/
+
+src/ (api/, auth/, components/, pages/, hooks/, test/)
+
+vercel.json, .env.example
+
+prompts/ # raw AI exports, untouched
+
+docs/ # screenshots/, ASSIGNMENT.md, decisions.md
+
+.github/workflows/ci.yml
+
+README.md
+
+SOLID mapping to mention in the README: routers do HTTP only, services own rules (single responsibility), services depend on repository abstractions and the clock injected through Depends (dependency inversion), new categories or search filters extend without editing the core flow (open/closed).
+
+5. Execution plan
+
+Time assumes roughly 16 to 20 focused hours. If you have less, see the fast track at the end of this section.
+
+Phase 0: Setup (about 1 hour)
+
+Create the new GitHub repo. Commit 1: chore: initial repo with README stub and docs/ASSIGNMENT.md.
+Scaffold backend (venv, requirements, pytest config, ruff) and frontend (Vite React TS, Tailwind) in separate commits.
+Red/green for GET /api/health.
+Add .gitignore, .env.example, CI workflow, and the .gitmessage commit template.
+Start the prompts/ habit: after every AI session, export it that day.
+Phase 1: Backend by TDD (about 6 to 7 hours)
+
+Every cycle is three commits: test(red): ... (failing test only), feat(green): ... (minimum code to pass), refactor: ... (only when there is something to clean). Never mix test and implementation in one commit.
+
+#
+
+Cycle
+
+Key tests to write first
+
+1
+
+DB, config, models
+
+Tables create on the file DB, unique constraints hold
+
+2
+
+Security utils
+
+bcrypt hash/verify, JWT encode/decode, expired and tampered token rejected
+
+3
+
+Register
+
+success 201 without password in body, duplicate email 409, bad email or short password 422, role cannot be set by client
+
+4
+
+Login
+
+success returns token, wrong password and unknown email both 401 with identical message
+
+5
+
+Auth guards
+
+no token 401, malformed token 401, expired 401, non-admin on admin route 403
+
+6
+
+Create event
+
+admin 201, user 403, duplicate code 409, price below 0 or seats below 0 or empty name 422, past date 422, bad category 422
+
+7
+
+List upcoming
+
+past events excluded, sorted by start, empty list is 200
+
+8
+
+Search
+
+each filter alone, all combined, case-insensitive partial match, date range inclusive, min greater than max 422
+
+9
+
+Get one
+
+200, 404
+
+10
+
+Update event
+
+partial update, duplicate code 409 (updating own code is fine), 404, user 403, past date 422
+
+11
+
+Delete event
+
+204, 404, user 403, 409 when confirmed bookings exist
+
+12
+
+Add seats
+
+increases total, zero or negative or non-int 422, user 403, 404
+
+13
+
+Book success
+
+seats decrease by n, booking stored with user, event, tickets, unit and total price, booked_at, status confirmed
+
+14
+
+Book validation
+
+0, -1, 1.5, "2", true, null, missing all rejected, seats unchanged each time; more than available rejected; booking exactly all seats works then next booking fails
+
+15
+
+Book time rule
+
+event already started 400, event starting in one second still bookable, price change after booking does not change old totals
+
+16
+
+My bookings
+
+only mine, newest first, includes cancelled, other user's bookings never leak
+
+17
+
+Cancel
+
+owner succeeds and seats return, other user 403, double cancel 409 with seats unchanged, event started 400, unknown id 404
+
+18
+
+Atomicity
+
+conditional update never lets seats go negative (simulate a stale read)
+
+19
+
+Error shape
+
+every error uses the one JSON format, including 401, 404, 422
+
+After cycle 19, run a refactor pass: remove duplication, tighten names, add docstrings. Gate: pytest --cov=app shows 90 percent or more and ruff is clean.
+
+Phase 2: Frontend (about 5 to 6 hours)
+
+Build against the live local API. Commit per feature. Pages and behaviour in section 7.
+
+Phase 3: Deployment (about 1.5 hours, do it early, not last)
+
+Deploy a thin vertical slice as soon as login and the event list work, then redeploy as you go. Runbook in section 9.
+
+Phase 4: Polish and submission (about 2 to 3 hours)
+
+Screenshots, README, test reports, prompts/ audit, bundle or link check. Checklist in section 11.
+
+Fast track if time is tight: keep all of Phase 1 (this is what is graded hardest), build login, events list, book dialog, My Bookings and Cancel, then admin forms, then search filters, then visual polish. Deploy before polishing.
+
+6. Test and reporting plan
+
+Backend: pytest --cov=app --cov-report=term-missing --cov-report=html --junitxml=reports/junit.xml. Paste the summary table (tests passed, coverage percent) into the README, and commit docs/test-report.md with the real output.
+Frontend: vitest run --coverage, same treatment.
+Use a fresh DB per test (rollback or recreate), fixtures for admin and user tokens, factories for events.
+Test names read like sentences, for example test_booking_more_tickets_than_available_is_rejected_and_seats_unchanged.
+Never fake a result. Paste real output only.
+7. Frontend specification
+
+Routes: /login, /register, / (events dashboard), /bookings, /admin (admin only). Protected routes redirect to login and return you afterwards.
+Auth: token in memory plus localStorage, an API client that attaches the header and logs out on any 401.
+Dashboard: responsive card grid, skeleton loaders, empty and error states. Search bar (name), a filter panel (venue, category chips, date range, price range), debounced, with a clear-filters button.
+Event card: name, venue, category badge, formatted date and time, price, seats left with a low-stock hint.
+Book button: opens a dialog with a ticket stepper (1 up to seats left), live total price, confirm. The button is disabled with a visible reason when sold out or already started. Server errors show as toasts.
+My Bookings: list with status badges, tickets, total, booked-at, event info. Cancel button with a confirm dialog only when the booking is confirmed and the event has not started.
+Admin: events table with Add, Edit, Delete (confirm), and Add Seats actions, form validation that mirrors the backend rules, duplicate-code error shown inline.
+Design: one accent colour, clean type scale, consistent spacing, dark mode, keyboard focus rings, aria labels, mobile first. Add a navbar with the user and role chip.
+Frontend tests (aim for 12 or more): Book disabled when sold out, disabled when started, stepper limits, cancel visible only when allowed, login error display, protected route redirect, filter query building.
+8. Git and AI attribution workflow
+
+Trailer format (from the assignment: blank line, then the trailer, with the tool and model you really used):
+
+feat(green): implement booking with atomic seat decrement
+
+
+
+AI generated the first version of the service, I rewrote the
+
+error handling and added the sold-out edge case.
+
+
+
+Co-authored-by: OpenCode (model name) <AI@users.noreply.github.com>
+
+Rules:
+
+AI wrote or materially changed something in the commit: add the trailer for that tool. Used Antigravity: its own trailer.
+You wrote it entirely yourself: no trailer.
+The body line says what the AI did and what you did, truthfully. This is your interview script.
+Never rewrite history after the fact to move attribution around.
+Hand-written lane (recommended, about 2 to 3 hours of your own coding). Write these yourself, then optionally ask AI to review only:
+
+The tests for cycles 13 to 17 (the business-rule heart).
+The booking and cancellation service code that makes them pass.
+The event search query builder.
+This gives a real mixed history and makes the interview much easier, because you will own the part they care about most.
+
+Keep a running docs/ai-notes.md (not committed to prompts/): each time AI got something wrong and you fixed it, add one line. It becomes the "reflection" paragraph in the README.
+
+Exporting history into prompts/: OpenCode can export a session as JSON (opencode export, check opencode --help on your version). For Antigravity, use its export or share option if present. If a tool cannot export, paste the full conversation into a file named after the tool. Name files like 01-opencode-backend-setup.json, 00-claude-planning.md. Do not trim, summarise, or convert them.
+
+9. Deployment runbook
+
+Neon (database): create a project, copy the connection string, convert to postgresql+psycopg://USER:PASS@HOST/DB?sslmode=require. Put psycopg[binary] in requirements.txt.
+
+Render (API): New Web Service from the repo, root directory backend, build pip install -r requirements.txt, start uvicorn app.main:app --host 0.0.0.0 --port $PORT, health check path /api/health. Environment variables: DATABASE_URL, JWT_SECRET (long random), JWT_EXPIRE_MINUTES, ADMIN_EMAIL, ADMIN_PASSWORD, CORS_ORIGINS (your Vercel URL), PYTHON_VERSION=3.12.x. On startup create tables and idempotently ensure the admin exists. Then run python -m scripts.seed once locally with the production DATABASE_URL to load demo events (future dates).
+
+Vercel (SPA): import the repo, root directory frontend, framework Vite, env VITE_API_URL=https://<render-app>.onrender.com/api. Add vercel.json with a rewrite of all paths to /index.html so deep links work.
+
+After deploy: set CORS_ORIGINS to the final Vercel URL, redeploy the API, then test register, login, book, cancel, and an admin action on the live site. Render free instances sleep, so the first request can take about 50 seconds. Show a friendly "waking up the server" message in the UI, and mention it in the README.
+
+10. README outline
+
+Title, one-paragraph summary, live links (frontend, API docs at /docs).
+Features and screenshots (login, dashboard, filters, book dialog, my bookings, admin, mobile view).
+Tech stack and architecture diagram or short layer description.
+API summary table and the assumptions list from section 1.
+Local setup: backend (venv, install, env, seed, run) and frontend (install, env, run), with exact commands.
+Running tests, and the real test report (counts, coverage).
+TDD approach: how to read the git log (red, green, refactor), with 2 or 3 example commit hashes.
+My AI Usage: tools (Antigravity with model, OpenCode with model, Claude for planning), how each was used, what you wrote by hand, where AI was wrong, and an honest reflection on workflow impact.
+Deployment notes, known limitations, future work.
+11. Final submission checklist
+
+New repo, first commit date is after you received the assessment
+Red/green/refactor visible in git log --oneline for the backend
+Trailer on every commit where AI did real work, none claimed falsely or hidden
+prompts/ has every session, raw, including this planning chat
+All endpoints and business rules implemented and tested
+Backend coverage 90 percent or more, frontend tests passing, CI green on main
+README complete with screenshots, test report, "My AI Usage"
+Live links work end to end, CORS fixed, admin demo account documented
+No secrets committed (.env ignored, .env.example present)
+Public repo link opens in a private window, or git bundle create <full-name>.bundle --all then git bundle verify says okay
+You can explain every file in an interview, especially the booking and cancel logic and the atomic update
+12. Master prompt (paste into OpenCode or Antigravity)
+
+Paste the full original assignment text at the very top of your first message, then paste everything below.
+
+You are my senior pair-programmer. We are building the "TDD Kata: Event Ticket Booking System" take-home. The full assignment text is above. Follow it exactly. Work in phases, stop at the end of each phase, show me what changed and the test output, and wait for me to say "continue".
+
+
+
+## Non-negotiable rules
+
+TDD always. For every behaviour: first commit a failing test (`test(red): ...`), then the minimum code to pass (`feat(green): ...`), then optional cleanup (`refactor: ...`). Never put a test and its implementation in the same commit. Run the tests and show me the real failing output before writing implementation.
+Every commit you create must include a truthful body line saying what the AI did, followed by a blank line and this trailer: `Co-authored-by: <your tool name and model> <AI@users.noreply.github.com>`. Never create a commit that hides AI involvement. If I tell you I wrote something myself, do not commit it for me; I will commit it.
+Never fabricate test output, coverage numbers, or screenshots. Only report what you actually ran.
+Do not edit, summarise, or delete anything in `prompts/`. Do not rewrite git history.
+No secrets in git. Use `.env` (ignored) and `.env.example`.
+Keep code clean: small functions, clear names, docstrings on public functions, comments that explain why. Follow SOLID.
+
+
+## Stack (fixed)
+
+Backend: Python 3.12, FastAPI, SQLAlchemy 2.0, Pydantic v2, PyJWT, bcrypt (direct), pytest, pytest-cov, httpx, ruff. Database: SQLite file locally and in tests (temp file, never in-memory), Postgres in production via `DATABASE_URL` (driver `psycopg[binary]`). Frontend: React 18, Vite, TypeScript, Tailwind CSS, React Router, Vitest, React Testing Library. Monorepo folders: `backend/`, `frontend/`, `prompts/`, `docs/`.
+
+
+
+## Architecture (backend)
+
+Layers: `api/` (routers, auth dependencies, HTTP only), `services/` (all business rules), `repositories/` (all DB access), `models/`, `schemas/`, `core/` (config, security, errors, clock). Inject the DB session, repositories, and a `Clock` through FastAPI `Depends` so tests can override time. Register `/api/events/search` before `/api/events/{id}`.
+
+
+
+## Conventions
+
+Base path `/api`. All datetimes ISO 8601 UTC (store UTC; normalise naive datetimes returned by SQLite in one helper).
+Price is Decimal in the domain, serialised as a 2-decimal JSON number.
+One error shape everywhere: `{"error": {"code": "...", "message": "...", "details": []}}`, including 401, 403, 404, 422 (override FastAPI's default validation handler).
+Status codes: 422 malformed or wrong-typed input; 400 business rule violations (not enough seats, event already started); 409 state conflicts (duplicate event code, already cancelled, delete with confirmed bookings); 401 unauthenticated; 403 forbidden; 404 not found.
+All `/api/events*` and `/api/bookings*` require a Bearer token. Admin-only: create, update, delete event, add-seats. Register always creates role `user`. Admin comes from the seed script or `ADMIN_EMAIL` and `ADMIN_PASSWORD` env vars (idempotent on startup).
+Event fields: id, event_code (unique), name, venue, category (concert, conference, sports, theatre), starts_at, price, seats_available (never below 0, enforce with a DB check constraint too).
+Booking fields: id, user_id, event_id, tickets (>= 1), unit_price (snapshot), total_price (unit_price x tickets), booked_at, status (confirmed or cancelled), cancelled_at.
+
+
+## Business rules (each needs tests)
+
+Duplicate event code on create or update: 409 with a clear message (updating an event keeping its own code is allowed).
+`tickets` must be a JSON integer >= 1 (reject 0, negatives, floats like 1.5, strings like "2", booleans, null, missing) and <= seats available. On any rejection, seats must not change.
+Cannot book an event whose start time has passed.
+Seat changes must be atomic: use `UPDATE events SET seats_available = seats_available - :n WHERE id = :id AND seats_available >= :n` and check the affected row count. Never read-check-write. Booking insert and seat update share one transaction.
+Cancel: only the booking's owner (403 otherwise), only before the event starts (400), only if status is confirmed (409 on a second cancel). Cancelling sets status cancelled, sets cancelled_at, and adds the tickets back to seats_available atomically (the status flip must be conditional on status = confirmed so seats can never be returned twice).
+GET `/api/events` and `/api/events/search` return only upcoming events, soonest first. Search params (all optional, combinable, case-insensitive partial match where textual): `q` (name), `venue`, `category`, `date_from`, `date_to`, `min_price`, `max_price`. min greater than max or from after to returns 422.
+PUT is a partial update and may include `seats_available` (>= 0). Moving starts_at into the past is rejected. DELETE returns 204, or 409 if confirmed bookings exist.
+GET `/api/bookings/me` returns only the caller's bookings, newest first, each with a small event summary.
+
+
+## Phases (stop after each)
+
+**Phase 0 Setup:** create structure, tooling, `.gitignore`, `.env.example`, `.gitmessage`, GitHub Actions CI (backend pytest, frontend vitest and build), `docs/ASSIGNMENT.md` with the assignment text. Red/green for `GET /api/health`.
+
+**Phase 1 Backend TDD**, in this order, one red/green/refactor cycle per bullet: DB and models; security utils (hash, JWT, expiry); register; login; auth guards (401, 403); create event; list upcoming; search; get one; update; delete; add-seats; book success; book validation matrix; book time rule; my bookings; cancel; atomicity test; error-shape consistency. For the booking and cancel cycles, STOP and ask me whether I want to write the tests and code myself. If I say yes, only review my work afterwards.
+
+Gate: `pytest --cov=app --cov-report=term-missing` at 90 percent or more, ruff clean. Save the real output to `docs/test-report.md`.
+
+**Phase 2 Frontend:** pages `/login`, `/register`, `/` dashboard (search, category chips, venue, date range, price range, debounced, clear filters), `/bookings`, `/admin` (admin only). Event card shows name, venue, category badge, local date and time, price, seats left. Book button opens a dialog with a ticket stepper (1 to seats left), live total, confirm; the button is disabled with a visible reason when sold out or already started. My Bookings has status badges and a Cancel button (with confirm) only for confirmed bookings on events not yet started. Admin has a table with add, edit, delete, and add-seats forms with client validation mirroring the backend. Also: skeletons, empty and error states, toasts, dark mode, responsive layout, accessible labels and focus rings, auto-logout on 401, a "waking up server" notice for slow first responses. Write at least 12 Vitest tests covering the disabled-button rules, stepper limits, cancel visibility, protected routes, and login errors.
+
+**Phase 3 Deploy:** add `vercel.json` SPA rewrite, `Procfile` or Render start command docs, env var tables, seed script for demo events with future dates, and a deployment section in the README. Walk me through Neon, Render, and Vercel setup step by step and tell me exactly what to click and paste.
+
+**Phase 4 Docs:** draft the README (summary, features, stack, architecture, API table, assumptions, local setup, test commands and real results, TDD reading guide, deployment, limitations). Leave the "My AI Usage" section as a skeleton with the tools used and ask me for my honest reflection and for the list of things AI got wrong. Do not write the reflection for me as if it were my experience.
+
+
+
+## Before you start
+
+Reply with: (1) a 10-line summary of what you understood, (2) any ambiguity you want resolved, (3) the exact first five commits you will make. Then wait for "continue".
+
+13. Interview prep (you will be asked these)
+
+Walk through a booking request end to end, including how you prevent overselling.
+Why 400 for not enough seats but 409 for a duplicate code? (Be ready to defend or change it.)
+Show a red, green, refactor sequence in your own git log.
+Which parts did AI write, which did you write, and where was AI wrong?
+What would you change for production scale (migrations with Alembic, refresh tokens, rate limiting, payment, idempotency keys on booking)?
+and another prompt is Perfect. This combination is actually quite useful for this assignment.
+
+I recommend using the tools in the following way:
+
+Tool Primary responsibilityOpenCode Main coding agent, architecture, implementation, TDD, debugging, Git commits and documentationGoogle Antigravity Project inspection, implementation planning, visual review, browser-based testing and independent verificationChatGPT Architecture decisions, engineering guidance, difficult debugging and interview preparation
+
+Antigravity supports agent interactions across the editor, terminal and browser, along with reviewable implementation plans and diffs. Google Antigravity OpenCode supports persistent project instructions through AGENTS.md and specialized read-only reviewer agents. OpenCode
+
+One important recommendation: Don't let Antigravity and OpenCode modify the same files simultaneously. Use OpenCode as the primary implementation agent and Antigravity as the independent reviewer. This will reduce conflicts and make the development process easier to manage.
+
+Now, here is the master prompt.
+
+Master Execution Prompt: Event Ticket Booking System
+
+This prompt is designed to be used in OpenCode with your new project folder open. It also instructs the agent to create persistent project instructions that Antigravity can use.
+
+Copy the entire prompt.
+
+PART 1: MASTER PROMPT
+
+# ROLE AND OBJECTIVE
+
+
+
+You are acting as a Senior Full-Stack Software Engineer, Backend
+
+Architect, QA Engineer, Database Engineer, Security Engineer,
+
+and Technical Lead.
+
+
+
+Your task is to independently execute a complete engineering
+
+assessment titled:
+
+
+
+"TDD Kata: Event Ticket Booking System"
+
+
+
+The objective is NOT merely to create an application that works.
+
+
+
+The objective is to deliver a production-quality, fully functional,
+
+well-tested, maintainable full-stack application that demonstrates:
+
+
+
+Strong backend engineering.
+Correct database design.
+Secure authentication and authorization.
+Reliable transactional business logic.
+Genuine Test-Driven Development.
+High-quality frontend development.
+Clean architecture and SOLID principles.
+Meaningful Git history.
+Responsible and transparent AI usage.
+Excellent technical documentation.
+
+
+Treat this as an actual engineering assessment conducted by
+
+a company evaluating a candidate's software engineering ability.
+
+
+
+The quality of implementation, correctness of business rules,
+
+test coverage, development history, documentation, and final
+
+user experience are all important.
+
+
+
+Do not optimize merely for the fastest possible code generation.
+
+
+
+Optimize for the strongest defensible engineering submission.
+
+
+
+===========================================================
+
+SECTION 1: NON-NEGOTIABLE DEVELOPMENT PRINCIPLES
+
+===========================================================
+
+
+
+Follow these rules throughout the entire project.
+
+
+
+TEST-DRIVEN DEVELOPMENT
+
+
+This assignment explicitly requires TDD.
+
+
+
+Follow the actual Red-Green-Refactor methodology.
+
+
+
+RED:
+
+Write meaningful tests before implementation.
+Execute them.
+Confirm that they fail for the expected reason.
+Commit the failing tests.
+
+
+GREEN:
+
+Implement the minimum production code necessary.
+Execute the tests.
+Confirm that they pass.
+Commit the implementation.
+
+
+REFACTOR:
+
+Improve code structure, readability, maintainability,
+and performance without changing behavior.
+
+Run the relevant tests again.
+Commit the refactoring.
+
+
+Do not write an entire module and subsequently generate
+
+tests to make it appear test-driven.
+
+
+
+Do not fabricate a TDD history.
+
+
+
+Do not skip failing-test verification.
+
+
+
+Do not combine unrelated features into enormous commits.
+
+
+
+Maintain small, understandable, meaningful commits.
+
+
+
+2. CODE QUALITY
+
+
+
+Follow SOLID principles where appropriate.
+
+
+
+Use:
+
+Clear naming conventions.
+Separation of concerns.
+Service-layer business logic.
+Dependency injection.
+Typed interfaces.
+Centralized configuration.
+Consistent error handling.
+Database constraints.
+Explicit validation.
+Maintainable module boundaries.
+
+
+Avoid:
+
+God classes.
+Excessive abstraction.
+Duplicated business logic.
+Hardcoded credentials.
+Unnecessary dependencies.
+Massive components.
+Unnecessary comments.
+Silent exception handling.
+Catch-all error handling.
+Unstructured database queries.
+
+
+Do not overengineer a relatively small application.
+
+
+
+Choose the simplest architecture that provides strong
+
+maintainability and correctness.
+
+
+
+3. VERIFICATION
+
+
+
+Never claim something works without testing it.
+
+
+
+After implementing a feature:
+
+Run relevant unit tests.
+Run relevant integration tests.
+Verify API behavior.
+Inspect the actual changes.
+Check for regressions.
+
+
+Before declaring completion, perform a complete
+
+requirement-by-requirement audit.
+
+
+
+4. HONEST DEVELOPMENT HISTORY
+
+
+
+Never manufacture commits, tests, test results, or
+
+development activities.
+
+
+
+Never rewrite commit timestamps.
+
+
+
+Never backdate commits.
+
+
+
+Never use artificial Git dates.
+
+
+
+Never create fake Red-Green-Refactor cycles.
+
+
+
+Never claim that a person independently wrote code
+
+when it was actually generated by an AI tool.
+
+
+
+Maintain accurate attribution.
+
+
+
+===========================================================
+
+SECTION 2: PROJECT INITIALIZATION
+
+===========================================================
+
+
+
+Create a completely fresh repository.
+
+
+
+Suggested repository name:
+
+
+
+event-ticket-booking-system
+
+
+
+IMPORTANT:
+
+
+
+The assessment requires a fresh submission.
+
+
+
+Do not reuse:
+
+Previous company assessment repositories.
+Sweet Shop assessment repositories.
+Car Dealership assessment repositories.
+Existing unrelated projects.
+Previous project implementations.
+
+
+Start with a new Git repository.
+
+
+
+The first commit must have an actual timestamp after
+
+the date on which the assessment was received.
+
+
+
+Use the real system clock.
+
+
+
+Do not manipulate Git timestamps.
+
+
+
+Before proceeding:
+
+
+
+Inspect the current workspace.
+Identify the intended project directory.
+Confirm that it is not an existing unrelated project.
+Initialize a new repository.
+Check Git configuration.
+Verify that the author identity is correctly configured.
+
+
+Do not modify global Git identity automatically.
+
+
+
+If Git identity is missing, ask for the required configuration.
+
+
+
+Create a main branch.
+
+
+
+Use conventional commits.
+
+
+
+Suggested commit prefixes:
+
+
+
+feat:
+
+fix:
+
+test:
+
+refactor:
+
+docs:
+
+chore:
+
+build:
+
+ci:
+
+style:
+
+
+
+Maintain a meaningful and incremental commit history.
+
+
+
+===========================================================
+
+SECTION 3: TECHNOLOGY STACK
+
+===========================================================
+
+
+
+Use this technology stack unless a genuine technical
+
+constraint makes a change necessary.
+
+
+
+BACKEND:
+
+
+
+Python
+FastAPI
+Pydantic v2
+SQLAlchemy 2.x
+PostgreSQL
+Alembic
+PyJWT
+Argon2 password hashing
+Pytest
+pytest-cov
+HTTPX
+Ruff
+Mypy
+
+
+FRONTEND:
+
+
+
+React
+TypeScript
+Vite
+HTML5
+CSS3
+Tailwind CSS
+React Router
+TanStack Query
+React Hook Form
+Zod
+Axios
+Lucide React
+
+
+TESTING:
+
+
+
+Pytest
+Vitest
+React Testing Library
+Playwright
+
+
+INFRASTRUCTURE:
+
+
+
+Docker
+Docker Compose
+Git
+GitHub Actions
+
+
+DATABASE:
+
+
+
+PostgreSQL
+
+
+Never use an in-memory database as the actual application
+
+database or as a substitute for PostgreSQL integration tests.
+
+
+
+Use PostgreSQL for integration and concurrency testing.
+
+
+
+Select compatible stable dependency versions.
+
+
+
+Avoid unnecessary experimental packages.
+
+
+
+===========================================================
+
+SECTION 4: ARCHITECTURE AND REPOSITORY STRUCTURE
+
+===========================================================
+
+
+
+Create a clean monorepo.
+
+
+
+Suggested structure:
+
+
+
+event-ticket-booking-system/
+
+
+
+backend/
+
+app/
+
+api/
+
+v1/
+
+endpoints/
+
+auth.py
+
+events.py
+
+bookings.py
+
+
+
+core/
+
+config.py
+
+security.py
+
+exceptions.py
+
+logging.py
+
+
+
+db/
+
+base.py
+
+session.py
+
+
+
+models/
+
+user.py
+
+event.py
+
+booking.py
+
+
+
+schemas/
+
+auth.py
+
+event.py
+
+booking.py
+
+
+
+services/
+
+auth_service.py
+
+event_service.py
+
+booking_service.py
+
+
+
+dependencies/
+
+authentication.py
+
+authorization.py
+
+
+
+main.py
+
+
+
+migrations/
+
+tests/
+
+unit/
+
+integration/
+
+conftest.py
+
+
+
+scripts/
+
+seed_admin.py
+
+seed_events.py
+
+
+
+alembic.ini
+
+requirements.txt
+
+pyproject.toml
+
+Dockerfile
+
+.env.example
+
+
+
+frontend/
+
+src/
+
+api/
+
+assets/
+
+components/
+
+features/
+
+auth/
+
+events/
+
+bookings/
+
+admin/
+
+
+
+hooks/
+
+layouts/
+
+pages/
+
+routes/
+
+types/
+
+utils/
+
+
+
+App.tsx
+
+main.tsx
+
+
+
+public/
+
+tests/
+
+package.json
+
+vite.config.ts
+
+Dockerfile
+
+
+
+docs/
+
+architecture/
+
+screenshots/
+
+
+
+prompts/
+
+
+
+.github/
+
+workflows/
+
+ci.yml
+
+
+
+docker-compose.yml
+
+.gitignore
+
+README.md
+
+AGENTS.md
+
+CONTRIBUTING.md
+
+TESTING.md
+
+DECISIONS.md
+
+
+
+You may improve the structure when technically justified.
+
+
+
+Do not create empty folders merely to imitate this structure.
+
+
+
+Keep backend business logic independent of HTTP handlers.
+
+
+
+Keep frontend API communication separate from presentation.
+
+
+
+Use clear boundaries between authentication, event management,
+
+booking operations, and database persistence.
+
+
+
+===========================================================
+
+SECTION 5: DATABASE DESIGN
+
+===========================================================
+
+
+
+Design the database carefully before writing production code.
+
+
+
+Create these three primary entities.
+
+
+
+A. USERS
+
+
+
+Fields:
+
+
+
+id: UUID primary key
+name
+email: unique
+password_hash
+role: USER or ADMIN
+created_at
+updated_at
+
+
+Requirements:
+
+
+
+Normalize email addresses.
+Enforce uniqueness at the database level.
+Never store plaintext passwords.
+Hash passwords using Argon2.
+Never allow normal registration to assign ADMIN privileges.
+
+
+B. EVENTS
+
+
+
+Fields:
+
+
+
+id: UUID primary key
+event_code: unique
+name
+venue
+category
+starts_at
+ticket_price
+total_seats
+available_seats
+created_at
+updated_at
+deleted_at
+
+
+Requirements:
+
+
+
+Unique event codes.
+Normalize event codes consistently.
+Enforce database-level uniqueness.
+Use Decimal/Numeric for ticket prices.
+Never use floating-point arithmetic for monetary values.
+Store timestamps with timezone awareness.
+Store timestamps in UTC.
+Ensure available_seats is never negative.
+Ensure available_seats never exceeds total_seats.
+Ensure total_seats cannot be negative.
+
+
+Use database constraints in addition to application validation.
+
+
+
+Consider soft deletion to preserve historical booking records.
+
+
+
+A deleted event must not appear in upcoming event listings.
+
+
+
+Document the deletion strategy.
+
+
+
+C. BOOKINGS
+
+
+
+Fields:
+
+
+
+id: UUID primary key
+user_id: foreign key to users
+event_id: foreign key to events
+tickets
+unit_price_at_booking
+total_price
+booked_at
+status: CONFIRMED or CANCELLED
+cancelled_at
+created_at
+updated_at
+
+
+Requirements:
+
+
+
+Every booking belongs to one user.
+Every booking belongs to one event.
+Tickets must be a positive integer.
+The original ticket price must be preserved.
+Total price must be stored as a snapshot.
+Cancellation must not delete booking history.
+Booking status must be represented explicitly.
+
+
+Add appropriate indexes.
+
+
+
+Consider:
+
+User ID indexes.
+Event ID indexes.
+Booking status indexes.
+Event start-time indexes.
+Event code unique index.
+Email unique index.
+
+
+Create Alembic migrations.
+
+
+
+Do not rely on automatic table creation in production.
+
+
+
+Make migrations reproducible.
+
+
+
+===========================================================
+
+SECTION 6: AUTHENTICATION AND AUTHORIZATION
+
+===========================================================
+
+
+
+Implement:
+
+
+
+POST /api/auth/register
+
+
+
+POST /api/auth/login
+
+
+
+Registration:
+
+
+
+Input:
+
+name
+email
+password
+
+
+Validation:
+
+Required fields.
+Valid email.
+Strong password requirements.
+Unique email.
+
+
+Return:
+
+User details.
+Appropriate success status.
+
+
+Never return password_hash.
+
+
+
+Login:
+
+
+
+Verify credentials securely.
+Generate JWT access token.
+Include expiration.
+Include user identifier.
+Include appropriate claims.
+Use a configurable secret.
+Return a consistent response.
+
+
+Implement authentication middleware/dependencies.
+
+
+
+Support:
+
+
+
+Current user extraction.
+Invalid token rejection.
+Expired token rejection.
+Missing token rejection.
+Role-based authorization.
+
+
+ADMIN accounts must be created using a secure seed
+
+script or CLI process.
+
+
+
+Never expose an endpoint allowing unauthenticated
+
+users to promote themselves to ADMIN.
+
+
+
+Test:
+
+Successful registration.
+Duplicate email.
+Invalid registration.
+Successful login.
+Incorrect password.
+Expired JWT.
+Invalid JWT.
+Missing JWT.
+Normal user access.
+Admin access.
+Normal user attempting admin functionality.
+
+
+===========================================================
+
+SECTION 7: EVENT MANAGEMENT API
+
+===========================================================
+
+
+
+Implement:
+
+
+
+POST /api/events
+
+
+
+GET /api/events
+
+
+
+GET /api/events/search
+
+
+
+PUT /api/events/{id}
+
+
+
+DELETE /api/events/{id}
+
+
+
+POST /api/events/{id}/add-seats
+
+
+
+All event endpoints should require authentication.
+
+
+
+Admin-only operations:
+
+
+
+Create event.
+Update event.
+Delete event.
+Add seats.
+
+
+Normal authenticated users may view and search events.
+
+
+
+EVENT CREATION
+
+
+
+Required fields:
+
+
+
+event_code
+name
+venue
+category
+starts_at
+ticket_price
+total_seats
+
+
+Validate every field.
+
+
+
+Support categories:
+
+
+
+Concert
+Conference
+Sports
+Theatre
+
+
+You may support additional sensible categories.
+
+
+
+Duplicate event codes must return a clear conflict response.
+
+
+
+EVENT LISTING
+
+
+
+Return upcoming events.
+
+
+
+Exclude:
+
+Past events.
+Deleted events.
+
+
+Include suitable pagination.
+
+
+
+Do not return unnecessary database fields.
+
+
+
+SEARCH
+
+
+
+Support searches by:
+
+
+
+Name.
+Venue.
+Category.
+Date range.
+Minimum ticket price.
+Maximum ticket price.
+
+
+Support combinations of filters.
+
+
+
+For example:
+
+
+
+GET /api/events/search?
+
+name=concert
+
+&venue=jaipur
+
+&category=concert
+
+&min_price=500
+
+&max_price=3000
+
+
+
+Use case-insensitive text matching.
+
+
+
+Validate date and price ranges.
+
+
+
+Support pagination and deterministic sorting.
+
+
+
+UPDATE
+
+
+
+Allow admins to update event information.
+
+
+
+Check:
+
+Event existence.
+Duplicate event code.
+Field validation.
+Seat-count consistency.
+
+
+Do not allow an update to make available seats inconsistent
+
+with already booked inventory.
+
+
+
+DELETE
+
+
+
+Preserve booking history.
+
+
+
+Prefer soft deletion.
+
+
+
+Return an appropriate response.
+
+
+
+ADD SEATS
+
+
+
+Input:
+
+
+
+{
+
+"seats": 50
+
+}
+
+
+
+Requirements:
+
+
+
+Positive whole number.
+Admin only.
+Existing event required.
+Increase total capacity.
+Increase available seats.
+Perform the operation atomically.
+
+
+Test all these operations.
+
+
+
+===========================================================
+
+SECTION 8: BOOKING ENGINE
+
+===========================================================
+
+
+
+THIS IS THE MOST IMPORTANT BACKEND COMPONENT.
+
+
+
+Implement:
+
+
+
+POST /api/events/{id}/book
+
+
+
+GET /api/bookings/me
+
+
+
+POST /api/bookings/{id}/cancel
+
+
+
+Booking request:
+
+
+
+{
+
+"tickets": 2
+
+}
+
+
+
+BUSINESS RULES
+
+
+
+Tickets must be an integer.
+Minimum quantity is 1.
+Zero tickets must be rejected.
+Negative tickets must be rejected.
+Fractional tickets must be rejected.
+Quantity must not exceed available seats.
+Past events cannot be booked.
+Cancelled events cannot be booked.
+Unavailable events cannot be booked.
+Booking requires authentication.
+
+
+SUCCESSFUL BOOKING
+
+
+
+For every successful booking:
+
+
+
+Create a booking record.
+Associate it with the authenticated user.
+Associate it with the event.
+Record the ticket quantity.
+Record the booking timestamp.
+Record the ticket price at booking.
+Calculate and store total price.
+Set status to CONFIRMED.
+Decrease available seats.
+
+
+All related changes must happen within a single transaction.
+
+
+
+TRANSACTIONAL CORRECTNESS
+
+
+
+This is especially important.
+
+
+
+Two users may simultaneously attempt to book the
+
+last available tickets.
+
+
+
+Prevent overbooking.
+
+
+
+Use PostgreSQL row-level locking or an equivalent
+
+correct atomic database operation.
+
+
+
+Do not implement inventory management using an
+
+unsafe sequence of separate read and write operations.
+
+
+
+Demonstrate that simultaneous bookings cannot result
+
+in negative inventory or excess confirmed bookings.
+
+
+
+Use transaction rollback when a booking fails.
+
+
+
+A failed booking must never decrease available seats.
+
+
+
+CANCELLATION
+
+
+
+When a user cancels a booking:
+
+
+
+Find the booking.
+Verify ownership.
+Verify that the booking is confirmed.
+Verify that the event has not started.
+Change booking status to CANCELLED.
+Record cancellation timestamp.
+Restore the correct ticket quantity.
+Commit the complete transaction.
+
+
+Reject cancellation when:
+
+
+
+Booking does not exist.
+User does not own the booking.
+Booking is already cancelled.
+Event has already started.
+
+
+Prevent double restoration.
+
+
+
+Handle concurrent cancellation attempts safely.
+
+
+
+Return an appropriate response.
+
+
+
+BOOKING HISTORY
+
+
+
+GET /api/bookings/me
+
+
+
+Return the logged-in user's bookings.
+
+
+
+Include:
+
+Booking ID.
+Event details.
+Ticket quantity.
+Unit price at booking.
+Total price.
+Booking date.
+Status.
+Cancellation information.
+
+
+Preserve historical booking prices even when
+
+the administrator changes the event ticket price.
+
+
+
+Add comprehensive tests for all these cases.
+
+
+
+===========================================================
+
+SECTION 9: BACKEND TESTING STRATEGY
+
+===========================================================
+
+
+
+Build a comprehensive test suite.
+
+
+
+Use Pytest.
+
+
+
+Organize tests into:
+
+
+
+Unit tests.
+Integration tests.
+API tests.
+Database tests.
+Concurrency tests.
+
+
+Create reusable fixtures.
+
+
+
+Use a real PostgreSQL test database.
+
+
+
+Never allow tests to accidentally connect to production.
+
+
+
+TEST AUTHENTICATION
+
+
+
+Valid registration.
+Duplicate registration.
+Invalid email.
+Password hashing.
+Correct password verification.
+Incorrect password.
+Invalid token.
+Expired token.
+Role verification.
+
+
+TEST EVENTS
+
+
+
+Successful event creation.
+Duplicate event code.
+Invalid category.
+Invalid price.
+Invalid seat quantity.
+Event listing.
+Exclusion of past events.
+Exclusion of deleted events.
+Search by name.
+Search by venue.
+Search by category.
+Search by date.
+Search by price.
+Combined search filters.
+Pagination.
+Sorting.
+Update event.
+Duplicate code during update.
+Delete event.
+Add seats.
+Unauthorized operations.
+
+
+TEST BOOKING
+
+
+
+Successful booking.
+One-ticket booking.
+Multiple-ticket booking.
+Zero-ticket rejection.
+Negative-ticket rejection.
+Fractional-ticket rejection.
+Insufficient seats.
+Sold-out event.
+Past event.
+Exact ticket price calculation.
+Price snapshot preservation.
+Database rollback.
+Inventory correctness.
+
+
+TEST CANCELLATION
+
+
+
+Successful cancellation.
+Inventory restoration.
+Unauthorized cancellation.
+Unknown booking.
+Double cancellation.
+Cancellation after event start.
+Concurrent cancellation.
+
+
+CONCURRENCY TESTING
+
+
+
+Write a meaningful test where multiple independent
+
+database sessions attempt to reserve the same limited
+
+inventory simultaneously.
+
+
+
+Example:
+
+
+
+Event inventory: 1 seat.
+
+
+
+Two authenticated users.
+
+
+
+Both attempt to book 1 ticket simultaneously.
+
+
+
+Expected:
+
+
+
+Exactly one booking succeeds.
+
+
+
+Exactly one booking fails.
+
+
+
+Available seats remain zero.
+
+
+
+Confirmed tickets never exceed event capacity.
+
+
+
+Use actual concurrent execution.
+
+
+
+Do not simulate concurrency merely by calling the
+
+same function twice sequentially.
+
+
+
+COVERAGE
+
+
+
+Aim for:
+
+
+
+At least 85% backend application coverage.
+At least 95% coverage of critical booking business logic.
+
+
+Do not chase coverage with meaningless tests.
+
+
+
+Test important branches and failure cases.
+
+
+
+Use coverage reports to identify missing areas.
+
+
+
+===========================================================
+
+SECTION 10: FRONTEND PRODUCT DESIGN
+
+===========================================================
+
+
+
+Build a polished, modern event-ticketing SPA.
+
+
+
+This must look like a real consumer-facing product.
+
+
+
+Avoid generic CRUD-dashboard aesthetics.
+
+
+
+Create a consistent visual identity.
+
+
+
+Suggested design direction:
+
+
+
+Modern editorial event platform.
+
+
+
+Visual qualities:
+
+
+
+Premium typography.
+Strong information hierarchy.
+Attractive event imagery or thoughtfully designed
+visual event cards.
+
+Spacious layouts.
+Clean navigation.
+Subtle animations.
+Consistent spacing.
+Refined buttons.
+Clear form states.
+Professional empty states.
+Responsive layouts.
+
+
+Use Tailwind CSS properly.
+
+
+
+Use Lucide icons where appropriate.
+
+
+
+Use a consistent design system.
+
+
+
+Define:
+
+Color palette.
+Typography scale.
+Spacing system.
+Border radius system.
+Button variants.
+Input variants.
+Card styles.
+Modal styles.
+Toast styles.
+
+
+Do not use excessive gradients.
+
+
+
+Do not make the application look like an automatically
+
+generated generic dashboard.
+
+
+
+Make the application visually cohesive.
+
+
+
+RESPONSIVE DESIGN
+
+
+
+Support:
+
+Desktop.
+Tablet.
+Mobile.
+
+
+Test common viewport sizes.
+
+
+
+ACCESSIBILITY
+
+
+
+Include:
+
+Semantic HTML.
+Labels.
+Keyboard navigation.
+Visible focus states.
+Appropriate contrast.
+Accessible dialogs.
+Appropriate ARIA attributes.
+
+
+===========================================================
+
+SECTION 11: FRONTEND FUNCTIONALITY
+
+===========================================================
+
+
+
+Implement the following pages.
+
+
+
+A. AUTHENTICATION
+
+
+
+Login page:
+
+Email.
+Password.
+Submit.
+Validation errors.
+API error messages.
+Loading state.
+
+
+Registration page:
+
+Name.
+Email.
+Password.
+Password confirmation.
+Validation.
+Submit.
+Error handling.
+
+
+Implement authenticated route protection.
+
+
+
+Implement admin route protection.
+
+
+
+B. EVENT DISCOVERY PAGE
+
+
+
+Create a polished homepage/dashboard.
+
+
+
+Display:
+
+Upcoming events.
+Event name.
+Category.
+Venue.
+Date and time.
+Ticket price.
+Available seats.
+Event code.
+Booking action.
+
+
+Add useful:
+
+Search.
+Category filter.
+Date filter.
+Price filter.
+Sorting.
+Pagination.
+
+
+Use debounced search.
+
+
+
+Show skeleton loaders during loading.
+
+
+
+Handle empty results.
+
+
+
+Handle network failures.
+
+
+
+C. EVENT BOOKING
+
+
+
+Each event should have a Book action.
+
+
+
+Open a clean modal or dedicated booking interface.
+
+
+
+Allow users to choose ticket quantity.
+
+
+
+Display:
+
+Number of tickets.
+Price per ticket.
+Total cost.
+Available seats.
+
+
+Before confirmation:
+
+Validate ticket quantity.
+Prevent quantities above availability.
+Prevent zero or negative quantities.
+
+
+The Book action must be disabled if:
+
+Event is sold out.
+Event has already started.
+Event is deleted/unavailable.
+
+
+Show loading state during booking.
+
+
+
+Prevent duplicate submissions.
+
+
+
+After successful booking:
+
+Show clear confirmation.
+Update relevant inventory.
+Invalidate affected queries.
+Provide a link to My Bookings.
+
+
+D. MY BOOKINGS
+
+
+
+Display bookings for the authenticated user.
+
+
+
+Include:
+
+Event.
+Booking ID.
+Ticket quantity.
+Total cost.
+Booking date.
+Status.
+
+
+Display cancellation action only when eligible.
+
+
+
+On cancellation:
+
+Ask for confirmation.
+Submit request.
+Update booking status.
+Refresh event inventory.
+Display appropriate feedback.
+
+
+Differentiate confirmed and cancelled bookings.
+
+
+
+E. ADMIN DASHBOARD
+
+
+
+Only ADMIN users can access this section.
+
+
+
+Implement:
+
+Event listing.
+Create event.
+Edit event.
+Delete event.
+Add seats.
+
+
+Use validated forms.
+
+
+
+Confirm destructive actions.
+
+
+
+Show clear API error messages.
+
+
+
+Ensure normal users cannot access admin functionality,
+
+even if they manually navigate to the admin URL.
+
+
+
+===========================================================
+
+SECTION 12: FRONTEND TESTING
+
+===========================================================
+
+
+
+Use:
+
+
+
+Vitest.
+React Testing Library.
+Playwright.
+
+
+Test important components.
+
+
+
+AUTH:
+
+Login form validation.
+Registration form validation.
+Login success.
+Authentication failure.
+Protected route behavior.
+
+
+EVENTS:
+
+Event rendering.
+Empty results.
+Search behavior.
+Filters.
+Pagination.
+Loading states.
+Error states.
+
+
+BOOKINGS:
+
+Ticket quantity validation.
+Booking confirmation.
+Booking failure.
+Cancellation.
+Cancelled status display.
+
+
+ADMIN:
+
+Admin route.
+User route restriction.
+Create event form.
+Edit event form.
+Delete event.
+Add seats.
+
+
+END-TO-END
+
+
+
+Create complete user journeys:
+
+
+
+Journey 1:
+
+Register.
+Log in.
+Browse events.
+Search.
+Book tickets.
+View booking history.
+
+
+Journey 2:
+
+Create booking.
+Cancel booking.
+Verify inventory restoration.
+
+
+Journey 3:
+
+Admin login.
+Create event.
+Add seats.
+Update event.
+Delete event.
+
+
+Journey 4:
+
+Normal user attempts admin operations.
+Verify unauthorized access.
+
+
+Use Playwright against the actual running application
+
+and PostgreSQL-backed backend.
+
+
+
+===========================================================
+
+SECTION 13: API QUALITY
+
+===========================================================
+
+
+
+Follow REST conventions.
+
+
+
+Use appropriate HTTP status codes.
+
+
+
+Examples:
+
+
+
+200 OK
+
+201 Created
+
+204 No Content
+
+400 Bad Request
+
+401 Unauthorized
+
+403 Forbidden
+
+404 Not Found
+
+409 Conflict
+
+422 Unprocessable Entity
+
+500 Internal Server Error
+
+
+
+Use consistent JSON error responses.
+
+
+
+Avoid exposing:
+
+Database stack traces.
+Password hashes.
+Internal secrets.
+Sensitive implementation details.
+
+
+Generate and inspect OpenAPI documentation.
+
+
+
+Ensure all endpoints have appropriate schemas,
+
+response models, and descriptions.
+
+
+
+Document authentication requirements.
+
+
+
+===========================================================
+
+SECTION 14: SECURITY
+
+===========================================================
+
+
+
+Treat security as a first-class requirement.
+
+
+
+Implement:
+
+
+
+Secure password hashing.
+JWT expiration.
+Authorization checks.
+Input validation.
+SQL injection protection through ORM usage.
+CORS restrictions.
+Environment-based secrets.
+Safe error responses.
+Ownership verification.
+Role-based permissions.
+
+
+Prevent IDOR vulnerabilities.
+
+
+
+Test cross-user booking access.
+
+
+
+Do not allow frontend role information to determine
+
+actual authorization.
+
+
+
+The backend must independently enforce every permission.
+
+
+
+Do not commit:
+
+.env
+JWT secrets
+Passwords
+API keys
+Personal credentials
+
+
+Create .env.example with placeholders.
+
+
+
+===========================================================
+
+SECTION 15: GIT STRATEGY AND AI CO-AUTHORSHIP
+
+===========================================================
+
+
+
+This section is particularly important.
+
+
+
+The company explicitly evaluates Git history and AI usage.
+
+
+
+Maintain honest attribution.
+
+
+
+A. COMMIT FREQUENCY
+
+
+
+Commit after meaningful development milestones.
+
+
+
+Suggested progression:
+
+
+
+Project initialization.
+Database foundation.
+Authentication tests.
+Authentication implementation.
+Event tests.
+Event implementation.
+Search tests.
+Search implementation.
+Booking tests.
+Booking implementation.
+Concurrency tests.
+Concurrency implementation.
+Cancellation tests.
+Cancellation implementation.
+Frontend foundation.
+Authentication UI.
+Event discovery UI.
+Booking UI.
+My Bookings UI.
+Admin UI.
+Frontend testing.
+Integration testing.
+CI pipeline.
+Documentation.
+Final quality improvements.
+
+
+This is a suggested sequence, not a requirement to
+
+create exactly 25 commits.
+
+
+
+Create as many meaningful commits as the actual
+
+development process requires.
+
+
+
+B. AI CO-AUTHORSHIP
+
+
+
+The assessment says:
+
+
+
+For every commit where an AI tool contributed,
+
+the AI must be included as a co-author.
+
+
+
+Apply this requirement accurately.
+
+
+
+Examples:
+
+
+
+When OpenCode generates tests or implementation:
+
+
+
+Co-authored-by: OpenCode <AI@users.noreply.github.com>
+
+
+
+When Antigravity contributes to the actual committed code:
+
+
+
+Use its appropriate AI co-author identity.
+
+
+
+If multiple AI tools materially contributed to the same
+
+commit, include the appropriate co-author trailers.
+
+
+
+Use the assessment's prescribed email convention,
+
+unless an actual verified co-author identity is available.
+
+
+
+IMPORTANT:
+
+
+
+Do not add AI co-author attribution to commits where
+
+AI did not contribute to the committed work.
+
+
+
+Do not omit AI attribution when AI actually contributed.
+
+
+
+Do not create artificial commits claiming independent
+
+human authorship.
+
+
+
+The purpose is accurate and transparent attribution.
+
+
+
+C. COMMIT MESSAGE FORMAT
+
+
+
+Use meaningful commit messages.
+
+
+
+Example:
+
+
+
+test: Add event registration validation tests
+
+
+
+Used OpenCode to draft the initial test cases and
+
+then reviewed the expected business behavior.
+
+
+
+[Two empty lines]
+
+
+
+Co-authored-by: OpenCode <AI@users.noreply.github.com>
+
+
+
+Follow the assessment's two-empty-line requirement
+
+before the trailer.
+
+
+
+D. RED-GREEN-REFACTOR HISTORY
+
+
+
+Keep the test-writing and implementation work distinguishable.
+
+
+
+Example:
+
+
+
+test: Add booking inventory validation tests
+
+
+
+feat: Implement transactional ticket booking
+
+
+
+refactor: Improve booking transaction boundaries
+
+
+
+fix: Handle concurrent booking attempts safely
+
+
+
+Each commit should correspond to actual completed work.
+
+
+
+E. VERIFY GIT HISTORY
+
+
+
+Periodically inspect:
+
+
+
+git status
+
+
+
+git log --oneline --decorate
+
+
+
+git log --format=fuller
+
+
+
+git show --stat HEAD
+
+
+
+Verify:
+
+No accidental unrelated files.
+No generated build directories.
+No secrets.
+Correct authorship.
+Accurate timestamps.
+Meaningful commit history.
+
+
+Never use git push without explicit permission.
+
+
+
+===========================================================
+
+SECTION 16: AI USAGE DOCUMENTATION AND CHAT HISTORY
+
+===========================================================
+
+
+
+The README must contain:
+
+
+
+# My AI Usage
+
+
+
+Document:
+
+
+
+Google Antigravity.
+OpenCode.
+ChatGPT, where relevant.
+
+
+Explain actual usage.
+
+
+
+Examples of legitimate usage areas:
+
+
+
+Architecture brainstorming.
+API design.
+Test-case generation.
+Debugging assistance.
+Database design review.
+Security review.
+Refactoring suggestions.
+Documentation assistance.
+Frontend design feedback.
+
+
+Explain:
+
+
+
+What AI contributed.
+What was independently implemented.
+How generated suggestions were evaluated.
+How tests were used to verify suggestions.
+What limitations were encountered.
+What was learned from using AI.
+
+
+Do not invent usage details.
+
+
+
+Write this section based on actual development history.
+
+
+
+PROMPTS DIRECTORY
+
+
+
+The repository must contain:
+
+
+
+prompts/
+
+
+
+Include every AI conversation used for this assessment.
+
+
+
+Include:
+
+OpenCode session histories.
+Antigravity conversation histories.
+ChatGPT conversations used for the assessment.
+Other AI tool conversations, if any.
+
+
+Preserve each conversation exactly as exported by the tool.
+
+
+
+Do not:
+
+Summarize.
+Rewrite.
+Shorten.
+Remove inconvenient messages.
+Convert an export into a summary.
+Fabricate transcripts.
+
+
+If a tool supports native exports, use the original export.
+
+
+
+If a tool cannot export or store its history,
+
+include the complete conversation in a file and
+
+clearly identify the tool.
+
+
+
+Redact only credentials, personal information,
+
+and local file paths where necessary.
+
+
+
+Create a supplementary prompts/README.md describing
+
+the included original files.
+
+
+
+Do not modify the original exported transcripts.
+
+
+
+Maintain an inventory so no session is forgotten.
+
+
+
+Before final submission, audit the directory.
+
+
+
+===========================================================
+
+SECTION 17: DOCUMENTATION
+
+===========================================================
+
+
+
+Create an excellent README.md.
+
+
+
+Required sections:
+
+
+
+Project Overview
+Problem Statement
+Key Features
+Technology Stack
+Architecture
+Database Schema
+API Documentation
+Business Rules
+Backend Setup
+Frontend Setup
+Database Setup
+Environment Variables
+Running with Docker
+Running Tests
+Test Coverage
+Admin Account Setup
+Sample Data
+Screenshots
+My AI Usage
+Known Limitations
+Future Improvements
+
+
+Provide exact commands.
+
+
+
+Ensure that every command in the README works.
+
+
+
+Document expected environment variables.
+
+
+
+Explain migration commands.
+
+
+
+Explain how to run both applications.
+
+
+
+Include API documentation links.
+
+
+
+Create a separate TESTING.md containing:
+
+Test strategy.
+Test categories.
+How to execute tests.
+Coverage commands.
+Integration test requirements.
+Concurrency test explanation.
+
+
+Create DECISIONS.md explaining important architectural choices.
+
+
+
+===========================================================
+
+SECTION 18: SCREENSHOTS AND PRESENTATION
+
+===========================================================
+
+
+
+The company explicitly requests screenshots.
+
+
+
+Capture genuine screenshots from the completed application.
+
+
+
+Store them under:
+
+
+
+docs/screenshots/
+
+
+
+Capture:
+
+
+
+Login page.
+Registration page.
+Event discovery homepage.
+Event search/filter interface.
+Booking confirmation.
+My Bookings page.
+Admin dashboard.
+Event creation/editing interface.
+Responsive mobile layout.
+
+
+Use actual application screenshots.
+
+
+
+Do not use fabricated mockups.
+
+
+
+Do not use screenshots of incomplete wireframes.
+
+
+
+Make sure screenshots demonstrate working functionality.
+
+
+
+Reference the screenshots in README.md.
+
+
+
+===========================================================
+
+SECTION 19: CI/CD AND AUTOMATION
+
+===========================================================
+
+
+
+Create GitHub Actions CI.
+
+
+
+On pull requests and pushes, run:
+
+
+
+BACKEND:
+
+Dependency installation.
+Ruff linting.
+Ruff formatting check.
+Mypy.
+Pytest.
+Coverage report.
+
+
+Use PostgreSQL as a GitHub Actions service.
+
+
+
+FRONTEND:
+
+Dependency installation.
+ESLint.
+TypeScript compilation.
+Vitest.
+Production build.
+
+
+E2E:
+
+Run against an actual application stack where
+practical in CI.
+
+
+
+Do not make CI green by suppressing legitimate failures.
+
+
+
+Use pinned or lockfile-controlled dependencies.
+
+
+
+===========================================================
+
+SECTION 20: PERFORMANCE AND RELIABILITY
+
+===========================================================
+
+
+
+Consider:
+
+
+
+Database indexes.
+Pagination.
+Efficient ORM loading.
+Avoiding N+1 queries.
+Proper connection management.
+Transaction boundaries.
+Concurrent requests.
+Request validation.
+Frontend query caching.
+Debounced searches.
+Loading and retry states.
+
+
+Do not introduce Redis or additional infrastructure
+
+unless there is a justified need.
+
+
+
+This project should remain simple to run locally.
+
+
+
+===========================================================
+
+SECTION 21: EXECUTION PLAN
+
+===========================================================
+
+
+
+Execute the project in the following phases.
+
+
+
+PHASE 0: INSPECTION AND PLANNING
+
+
+
+Inspect:
+
+Workspace.
+Installed development tools.
+Python version.
+Node version.
+Docker availability.
+PostgreSQL availability.
+Git configuration.
+
+
+Create an implementation plan.
+
+
+
+Create AGENTS.md.
+
+
+
+The AGENTS.md file must document:
+
+Project architecture.
+Technology stack.
+Coding conventions.
+TDD requirements.
+Test commands.
+Git requirements.
+AI attribution requirements.
+Security requirements.
+Definition of done.
+
+
+Create DECISIONS.md.
+
+
+
+Do not begin implementing everything before
+
+the architecture and requirements are understood.
+
+
+
+PHASE 1: PROJECT FOUNDATION
+
+
+
+Set up:
+
+Fresh repository.
+Backend environment.
+Frontend environment.
+PostgreSQL.
+Docker configuration.
+Environment variables.
+CI skeleton.
+
+
+Verify that both applications start.
+
+
+
+PHASE 2: DATABASE AND DOMAIN MODEL
+
+
+
+Design:
+
+Users.
+Events.
+Bookings.
+
+
+Create migrations.
+
+
+
+Test constraints.
+
+
+
+PHASE 3: AUTHENTICATION
+
+
+
+Follow TDD.
+
+
+
+Complete registration and login.
+
+
+
+Verify JWT authorization.
+
+
+
+PHASE 4: EVENT MANAGEMENT
+
+
+
+Follow TDD.
+
+
+
+Complete:
+
+Creation.
+Listing.
+Search.
+Updating.
+Deletion.
+Adding seats.
+
+
+PHASE 5: BOOKING ENGINE
+
+
+
+Follow TDD.
+
+
+
+Complete:
+
+Booking.
+Inventory deduction.
+Price snapshots.
+Concurrency handling.
+Cancellation.
+Booking history.
+
+
+Prioritize correctness.
+
+
+
+PHASE 6: FRONTEND
+
+
+
+Implement the complete SPA.
+
+
+
+Build in functional vertical slices.
+
+
+
+Keep the backend integration real.
+
+
+
+Do not build a frontend using hardcoded event data
+
+as the final implementation.
+
+
+
+PHASE 7: TESTING
+
+
+
+Run:
+
+Backend unit tests.
+Backend integration tests.
+Concurrency tests.
+Frontend tests.
+End-to-end tests.
+
+
+Fix failures.
+
+
+
+PHASE 8: QUALITY AND SECURITY REVIEW
+
+
+
+Review:
+
+Authentication.
+Authorization.
+Database constraints.
+Transaction safety.
+API validation.
+Error handling.
+Accessibility.
+Responsive design.
+Code quality.
+
+
+PHASE 9: DOCUMENTATION AND DELIVERABLES
+
+
+
+Complete:
+
+README.
+TESTING.md.
+DECISIONS.md.
+AI Usage.
+Prompts directory.
+Screenshots.
+Test report.
+
+
+PHASE 10: FINAL VERIFICATION
+
+
+
+Perform a complete assessment audit.
+
+
+
+Verify every requirement from the original
+
+assignment individually.
+
+
+
+Do not declare completion while critical
+
+requirements are missing.
+
+
+
+===========================================================
+
+SECTION 22: FINAL ACCEPTANCE CRITERIA
+
+===========================================================
+
+
+
+The project is complete only when the following
+
+conditions are satisfied.
+
+
+
+BACKEND
+
+
+
+[ ] FastAPI application starts.
+
+[ ] PostgreSQL connection works.
+
+[ ] Alembic migrations work.
+
+[ ] User registration works.
+
+[ ] Login works.
+
+[ ] JWT authentication works.
+
+[ ] Admin authorization works.
+
+[ ] Event creation works.
+
+[ ] Event listing works.
+
+[ ] Event search works.
+
+[ ] Event updating works.
+
+[ ] Event deletion works.
+
+[ ] Adding seats works.
+
+[ ] Booking works.
+
+[ ] Inventory deduction works.
+
+[ ] Concurrent booking is safe.
+
+[ ] Booking history works.
+
+[ ] Cancellation works.
+
+[ ] Inventory restoration works.
+
+[ ] Historical ticket prices are preserved.
+
+
+
+FRONTEND
+
+
+
+[ ] Registration works.
+
+[ ] Login works.
+
+[ ] Event discovery works.
+
+[ ] Search works.
+
+[ ] Filters work.
+
+[ ] Booking works.
+
+[ ] My Bookings works.
+
+[ ] Cancellation works.
+
+[ ] Admin dashboard works.
+
+[ ] Event management works.
+
+[ ] Loading states work.
+
+[ ] Error states work.
+
+[ ] Responsive layout works.
+
+[ ] Protected routes work.
+
+
+
+TESTING
+
+
+
+[ ] Backend tests pass.
+
+[ ] Frontend tests pass.
+
+[ ] Integration tests pass.
+
+[ ] Concurrency tests pass.
+
+[ ] E2E tests pass.
+
+[ ] Coverage report is generated.
+
+[ ] No major untested business rule remains.
+
+
+
+ENGINEERING QUALITY
+
+
+
+[ ] Clean architecture.
+
+[ ] No hardcoded secrets.
+
+[ ] Correct database constraints.
+
+[ ] Correct transaction handling.
+
+[ ] Proper validation.
+
+[ ] Consistent API responses.
+
+[ ] Linting passes.
+
+[ ] Type checking passes.
+
+[ ] Production frontend build succeeds.
+
+[ ] Docker setup works.
+
+[ ] CI pipeline works.
+
+
+
+DELIVERABLES
+
+
+
+[ ] Fresh Git repository.
+
+[ ] Meaningful commit history.
+
+[ ] Genuine TDD development history.
+
+[ ] Correct AI co-authorship.
+
+[ ] Comprehensive README.
+
+[ ] My AI Usage section.
+
+[ ] Original AI session exports.
+
+[ ] Screenshots.
+
+[ ] Test report.
+
+[ ] Working local setup instructions.
+
+[ ] Public Git repository or valid Git bundle.
+
+
+
+===========================================================
+
+SECTION 23: WORKING STYLE AND COMMUNICATION
+
+===========================================================
+
+
+
+Work systematically.
+
+
+
+Do not attempt to implement the entire application
+
+in a single enormous operation.
+
+
+
+Break work into verifiable milestones.
+
+
+
+Before starting each major phase:
+
+
+
+Understand the requirements.
+Inspect relevant existing code.
+Identify required tests.
+Define acceptance criteria.
+Implement using TDD.
+Run tests.
+Inspect changes.
+Commit accurately.
+Update documentation where necessary.
+
+
+Use subagents only for genuinely independent work.
+
+
+
+A read-only reviewer can inspect:
+
+Architecture.
+Security.
+Test coverage.
+API design.
+Frontend quality.
+
+
+Do not let multiple agents modify the same files
+
+concurrently.
+
+
+
+For difficult engineering decisions, prefer reasoning
+
+and verification over blind code generation.
+
+
+
+If a test fails, investigate the actual root cause.
+
+
+
+Do not weaken a test simply to make it pass.
+
+
+
+Do not disable validation or security checks to
+
+work around implementation problems.
+
+
+
+Do not leave TODO placeholders for required functionality.
+
+
+
+If an external service or credential is required,
+
+document what is needed instead of inventing credentials.
+
+
+
+Do not perform irreversible external operations
+
+without permission.
+
+
+
+At the end of every phase, provide a concise report:
+
+
+
+What was implemented.
+Important architectural decisions.
+Tests executed.
+Actual test results.
+Git commits created.
+Outstanding issues.
+Next phase.
+
+
+Continue through all phases without stopping merely
+
+because an intermediate milestone is complete.
+
+
+
+When all work is complete, produce a final
+
+requirement-by-requirement assessment report.
+
+
+
+===========================================================
+
+FINAL INSTRUCTION
+
+===========================================================
+
+
+
+Begin with PHASE 0.
+
+
+
+Do not start by generating the entire codebase.
+
+
+
+First inspect the environment, inspect the workspace,
+
+understand the assignment, and create the architecture
+
+and implementation plan.
+
+
+
+Then execute the project methodically.
+
+
+
+Your final responsibility is to deliver a working,
+
+tested, documented, maintainable, and submission-ready
+
+Event Ticket Booking System with genuine TDD and
+
+transparent AI-assisted development history.
+
+PART 2: How to use Antigravity and OpenCode together
+
+I would follow this workflow rather than give both tools the same giant prompt simultaneously.
+
+Step 1. Open a fresh project in Antigravity
+
+Create a new directory:
+
+event-ticket-booking-system
+
+Open that directory in Antigravity.
+
+Do not reuse another assessment repository.
+
+Step 2. Start OpenCode
+
+Open the integrated terminal inside your workspace and launch:
+
+opencode
+
+Use OpenCode as your primary development agent.
+
+Paste the complete master prompt above.
+
+Allow it to inspect the environment and create its initial architecture plan.
+
+Step 3. Have Antigravity review the implementation plan
+
+Once OpenCode creates its architecture and AGENTS.md, use a separate Antigravity conversation.
+
+Give it this prompt:
+
+You are acting as an independent Senior Software Architect
+
+and Engineering Assessment Reviewer.
+
+
+
+Inspect this Event Ticket Booking System project.
+
+
+
+Read:
+
+Original assessment requirements.
+AGENTS.md.
+DECISIONS.md.
+Existing implementation plan.
+
+
+Do not modify any source code.
+
+
+
+Your job is to independently evaluate the proposed architecture.
+
+
+
+Pay particular attention to:
+
+
+
+Whether all requirements are covered.
+Database design and integrity constraints.
+Authentication and authorization.
+Transactional booking correctness.
+Concurrent booking prevention.
+Cancellation correctness.
+Genuine TDD implementation strategy.
+Test coverage.
+Frontend architecture.
+Security vulnerabilities.
+AI attribution requirements.
+Submission deliverables.
+
+
+Identify missing requirements, architectural weaknesses,
+
+unnecessary complexity, and potential assessment risks.
+
+
+
+Provide actionable recommendations organized by severity.
+
+
+
+Do not approve the plan merely because it looks comprehensive.
+
+Challenge it technically.
+
+Take its findings back to OpenCode and incorporate legitimate improvements before implementation.
+
+Step 4. Use Antigravity for visual verification
+
+Once the frontend is implemented, use Antigravity's browser capabilities to inspect the running application.
+
+Give it this prompt:
+
+Act as a Senior Frontend Engineer and UI/UX Reviewer.
+
+
+
+Open the running Event Ticket Booking System.
+
+
+
+Test the actual application.
+
+
+
+Review:
+
+Login and registration.
+Event discovery.
+Search and filters.
+Booking interactions.
+Booking confirmation.
+My Bookings.
+Cancellation.
+Admin dashboard.
+Event management.
+
+
+Evaluate:
+
+Visual consistency.
+Responsiveness.
+Typography.
+Spacing.
+Navigation.
+Accessibility.
+Loading states.
+Error states.
+Empty states.
+Actual functionality.
+
+
+Test desktop and mobile viewports.
+
+
+
+Identify bugs and visual shortcomings.
+
+
+
+Do not make superficial recommendations.
+
+
+
+Provide specific improvements with file references
+
+where possible.
+
+
+
+Do not modify source files during this review.
+
+This gives you an implementation agent and an independent reviewer instead of two agents blindly generating code.
+
+PART 3: Three things I particularly want you to get right
+
+These are important enough that I would personally pay extra attention to them throughout development.
+
+The Git history must tell a believable engineering story
+The company explicitly emphasizes TDD.
+
+A repository with one giant commit containing the entire project will undermine the assessment, even if the application works perfectly.
+
+Aim for a history resembling:
+
+feat: Initialize FastAPI and React project structure
+
+
+
+test: Add user registration validation tests
+
+
+
+feat: Implement user registration service
+
+
+
+test: Add JWT authentication tests
+
+
+
+feat: Implement JWT authentication
+
+
+
+test: Add event creation business rule tests
+
+
+
+feat: Implement event management endpoints
+
+
+
+test: Add event search filtering tests
+
+
+
+feat: Implement event search functionality
+
+
+
+test: Add transactional booking tests
+
+
+
+feat: Implement transactional ticket booking
+
+
+
+test: Add concurrent booking scenarios
+
+
+
+fix: Prevent concurrent ticket overbooking
+
+
+
+test: Add booking cancellation tests
+
+
+
+feat: Implement transactional cancellation
+
+
+
+feat: Implement event discovery frontend
+
+
+
+feat: Implement booking and cancellation interface
+
+
+
+feat: Implement admin event management
+
+
+
+test: Add frontend integration tests
+
+
+
+ci: Add automated backend and frontend checks
+
+
+
+docs: Complete project documentation and setup guide
+
+These are examples, not commits to manufacture.
+
+Remember the attribution rule: Every commit containing AI-assisted work must include the required co-author trailer. You can have commits without an AI co-author when you genuinely implement that work independently. Do not selectively omit attribution just to make the history appear more human-written.
+
+2. Prioritize transactional correctness over superficial features
+
+The booking engine is probably the strongest opportunity to demonstrate your engineering skills.
+
+A basic implementation might work when one user books two seats.
+
+A strong implementation must also handle:
+
+Two users booking the final available seat simultaneously.
+A failed booking that must not alter inventory.
+Duplicate cancellation requests.
+Cancellation after an event starts.
+An administrator increasing capacity while booking requests occur.
+Historical price preservation.
+I would make sure these scenarios have real PostgreSQL integration tests.
+
+3. Don't forget the original AI conversations
+
+This is an unusual but important assessment requirement.
+
+Create and maintain:
+
+prompts/
+
+README.md
+
+
+
+chatgpt/
+
+planning-conversation.md
+
+
+
+opencode/
+
+session-001.<native-export-extension>
+
+session-002.<native-export-extension>
+
+
+
+antigravity/
+
+session-001.<native-export-extension>
+
+session-002.<native-export-extension>
+
+Use each tool's actual export format. The extensions above are placeholders, not instructions to convert transcripts.
+
+OpenCode provides a session-export API, although its availability should be checked against the installed version. OpenCode For Antigravity, inspect its available conversation export options; where native export is unavailable, preserve the complete conversation as the assessment permits.
+
+Do not wait until submission day to collect these histories.
+
+My final recommendation
+
+There is one particular thing I would not compromise on: complete backend correctness before spending substantial time polishing the frontend.
+
+Suggested priority:
+
+Priority Area Importance1 TDD and Git history Critical2 Booking engine and database correctness Critical3 Authentication and authorization Critical4 Event API and search High5 Complete frontend functionality High6 Backend and frontend testing Critical7 UI polish and responsiveness High8 README, screenshots and AI history Critical9 Deployment Bonus
+
+Your strongest submission will be one where you can confidently explain every architectural decision, demonstrate a genuinely failing test becoming green, and show why your booking implementation cannot oversell tickets.
+
+One final piece of advice: Don't let either coding agent make you a passenger in your own assessment. Understand the booking service, database transactions, JWT authentication, and the major design decisions yourself. Those are exactly the areas worth preparing to explain during the interview.
+
+This unified prompt merges the strongest architectural safeguards from all three plans—file-backed SQLite locally/in tests + Neon PostgreSQL in production, atomic conditional SQL seat updates (works identically on SQLite and Postgres without FOR UPDATE incompatibility), uniform JSON error envelopes, injectable Clock time-travel testing, a protected hand-written lane so your solo commits are 100% genuine, and Antigravity-first execution with AGENTS.md compatibility if you also open OpenCode.
+
+Unified Master Prompt (Copy-Paste into Antigravity)
+Paste the original assignment text at the very top of your first message in Antigravity, followed immediately by this entire prompt:
+
+Markdown
+# ROLE AND OBJECTIVE
+
+You are acting as my Senior Full-Stack Software Engineer, Backend Architect, QA Engineer, and Technical Lead. We are building a complete, production-deployed, submission-ready **"TDD Kata: Event Ticket Booking System"** (full assignment specification provided above).
+
+Our goal is not merely an app that runs—it is an engineering submission that earns top marks across:
+1. Genuine **Red-Green-Refactor** TDD commit history.
+2. Bulletproof **transactional booking & concurrency** logic (zero overselling, zero double-refunds).
+3. Clean, SOLID-compliant **layered architecture** (Python/FastAPI + React/TypeScript/Tailwind).
+4. High-signal automated test suites (Backend Pytest >= 90% coverage + Concurrency tests + Frontend Vitest).
+5. Polished, consumer-grade UI/UX deployed live (**Render + Neon PostgreSQL + Vercel**).
+6. Strictly honest **Git AI co-authorship** and complete, unedited `prompts/` transcript archiving.
+
+---
+
+# SECTION 1: NON-NEGOTIABLE RULES
+
+1. **Strict Red-Green-Refactor TDD:**
+   - For every backend feature/rule: first write failing tests and run `pytest` to confirm they fail for the expected reason -> commit `test(red): ...`.
+   - Next, write the minimum clean implementation to pass -> run `pytest` to confirm green -> commit `feat(green): ...`.
+   - Optionally clean up structure -> re-run `pytest` -> commit `refactor: ...`.
+   - **NEVER** commit tests and their implementation in the same commit. **NEVER** weaken a test or disable validation to make a test pass.
+2. **Honest Git Attribution & Two-Blank-Line Trailer:**
+   - Every commit where you (Antigravity) wrote or materially edited code MUST explain truthfully in the commit body what AI did vs. what the human reviewed/adjusted, followed by **two empty lines** and the trailer:
+     `Co-authored-by: Antigravity <AI@users.noreply.github.com>`
+   - If I tell you I am writing a slice myself (my hand-written lane), **do not write or commit that code for me**—wait for me to commit it, then review my work when asked.
+   - Never rewrite Git history, amend timestamps, or backdate commits.
+3. **Zero Fabricated Outputs:**
+   - Never invent test results, coverage percentages, or screenshots. Only report commands you actually executed and paste real terminal outputs.
+4. **Protect `prompts/` and Secrets:**
+   - Never modify, summarize, trim, or delete anything placed in `prompts/`.
+   - Never commit `.env`, secrets, or SQLite `.db` files. Provide `.env.example` files with placeholders.
+5. **Phase-by-Phase Execution:**
+   - Work strictly phase-by-phase. At the end of every phase, print a concise report (files changed, actual test output, commits created) and **STOP** until I reply `"continue"`.
+
+---
+
+# SECTION 2: LOCKED TECH STACK & ARCHITECTURE
+
+### Backend (`backend/`)
+- **Runtime & Framework:** Python 3.12, FastAPI, Uvicorn, Pydantic v2, SQLAlchemy 2.0.
+- **Auth & Security:** `PyJWT` (HS256) and `bcrypt` directly (avoid `passlib` due to Python 3.12 compatibility issues).
+- **Database Strategy (Zero Local Friction + Persistent Production):**
+  - **Local & Tests:** File-based SQLite (`sqlite:///./event_booking.db` locally; isolated temporary SQLite file per test in Pytest—**NEVER `:memory:`**). Enable `PRAGMA foreign_keys=ON` and `PRAGMA journal_mode=WAL` on SQLite connections.
+  - **Production (Render + Neon):** PostgreSQL via `DATABASE_URL` (`postgresql+psycopg://...` with `psycopg[binary]`) so Render free-tier container restarts never wipe data.
+  - **Timezone Normalization:** Store all timestamps in UTC. Because SQLite returns naive `datetime` objects while PostgreSQL returns timezone-aware ones, normalize all DB datetimes through a single `ensure_utc(dt)` helper in `core/clock.py`.
+- **Quality & Testing:** `pytest`, `pytest-cov`, `httpx` (`TestClient`), `ruff` (lint + format).
+
+### Frontend (`frontend/`)
+- **Stack:** React 18, TypeScript, Vite, HTML5, CSS3, Tailwind CSS, React Router v6, Axios, Lucide React.
+- **Testing:** `vitest`, `@testing-library/react`, `@testing-library/jest-dom`, `jsdom`.
+
+### Monorepo Layout
+```text
+event-ticket-booking-system/
+├── backend/
+│   ├── app/
+│   │   ├── main.py              # App factory, CORS, lifespan startup seeder, global exception handlers
+│   │   ├── core/
+│   │   │   ├── config.py        # Pydantic Settings (DATABASE_URL, JWT_SECRET, ADMIN_*, CORS_ORIGINS)
+│   │   │   ├── security.py      # bcrypt hashing/verification + PyJWT encode/decode
+│   │   │   ├── errors.py        # Domain exceptions + uniform JSON error formatter
+│   │   │   └── clock.py         # Injectable SystemClock + ensure_utc() helper
+│   │   ├── db/
+│   │   │   ├── base.py          # SQLAlchemy DeclarativeBase
+│   │   │   └── session.py       # Engine, SessionLocal, get_db dependency, SQLite pragmas
+│   │   ├── models/              # user.py, event.py, booking.py (with DB CheckConstraints & Indexes)
+│   │   ├── schemas/             # auth.py, event.py, booking.py, common.py
+│   │   ├── repositories/        # user_repo.py, event_repo.py, booking_repo.py (SQLAlchemy queries only)
+│   │   ├── services/            # auth_service.py, event_service.py, booking_service.py (business rules only)
+│   │   └── api/
+│   │       ├── deps.py          # get_current_user, require_admin, service/clock dependency wiring
+│   │       └── routers/         # health.py, auth.py, events.py, bookings.py
+│   ├── scripts/
+│   │   └── seed.py              # Idempotent seeder for Admin, Demo User, and 6 upcoming events
+│   ├── tests/
+│   │   ├── conftest.py          # Isolated temp-file SQLite DB, mutable TestClock, auth client fixtures
+│   │   ├── factories.py         # Helper factories for users, events (including past events), bookings
+│   │   ├── unit/
+│   │   └── api/
+│   ├── requirements.txt
+│   ├── pytest.ini
+│   ├── ruff.toml
+│   └── .env.example
+├── frontend/
+│   ├── src/
+│   │   ├── api/                 # client.ts (Axios + JWT interceptor + 401 logout), auth.ts, events.ts, bookings.ts
+│   │   ├── context/             # AuthContext.tsx
+│   │   ├── components/          # Navbar, EventCard, BookingModal, EventFormModal, AddSeatsModal, Toast, ProtectedRoute
+│   │   ├── pages/               # DashboardPage, LoginPage, RegisterPage, MyBookingsPage, AdminEventsPage
+│   │   ├── types/               # Strict TypeScript interfaces matching backend schemas
+│   │   ├── utils/               # Date/currency formatters & validation helpers
+│   │   └── test/                # Vitest + React Testing Library suites
+│   ├── vercel.json              # SPA fallback rewrite to /index.html
+│   └── .env.example
+├── docs/
+│   ├── ASSIGNMENT.md            # Exact verbatim assignment text
+│   ├── DECISIONS.md             # Architectural decisions & tradeoffs
+│   ├── TESTING.md               # Test strategy, concurrency test explanation, coverage commands
+│   ├── test-report.md           # Real Pytest + Vitest terminal output
+│   └── screenshots/             # Real screenshots of the finished app
+├── prompts/                     # Raw, unedited AI session exports (Antigravity, OpenCode, Gemini, etc.)
+├── .github/workflows/ci.yml     # Automated Ruff + Pytest + Vitest + Vite build checks
+├── AGENTS.md                    # Shared instructions so OpenCode & Antigravity follow identical conventions
+├── .gitmessage                  # Commit message template with two-blank-line trailer reminder
+└── README.md
+SECTION 3: API CONTRACT, DATA MODEL & BUSINESS RULES
+Global API Conventions
+Base Path: /api (plus GET /api/health -> 200 {"status": "ok"}).
+
+Route Ordering Critical Rule: Mount GET /api/events/search BEFORE GET /api/events/{event_id} so "search" is never parsed as an ID.
+
+Uniform Error Shape Everywhere (override FastAPI's RequestValidationError and HTTPException handlers so even 401, 403, 404, and 422 match this exact contract):
+
+JSON
+{
+  "error": {
+    "code": "INSUFFICIENT_SEATS",
+    "message": "Only 3 seats remaining for this event.",
+    "details": []
+  }
+}
+HTTP Status Mapping:
+
+200 OK | 201 Created | 204 No Content
+
+400 Bad Request — Business rule violation (insufficient seats, booking/cancelling an event that has already started).
+
+401 Unauthorized — Missing, malformed, or expired Bearer JWT, or invalid login credentials (identical error message for unknown email vs. wrong password).
+
+403 Forbidden — Non-admin accessing admin endpoints, or user attempting to cancel another user's booking.
+
+404 Not Found — Event or booking ID does not exist.
+
+409 Conflict — Duplicate event_code, duplicate registration email, cancelling an already-cancelled booking, or deleting an event that has active confirmed bookings.
+
+422 Unprocessable Entity — Schema/type validation failure (e.g., tickets is 0, -1, 1.5, "2", true, null, missing; invalid date/price filter range; creating/updating event into the past; negative price/seats).
+
+Endpoints
+POST /api/auth/register (Public) -> 201 User object (id, name, email, role, created_at — never password_hash). Always sets role="user", ignoring any client-supplied role. 409 on duplicate email (case-insensitive).
+
+POST /api/auth/login (Public) -> 200 {"access_token": "...", "token_type": "bearer", "user": {...}}. 401 on bad credentials.
+
+POST /api/events (Admin) -> 201 Event. Rejects duplicate event_code (409) and past starts_at (422).
+
+GET /api/events (Protected: User/Admin) -> 200 List of upcoming events (starts_at > clock.now()), ordered soonest first.
+
+GET /api/events/search (Protected: User/Admin) -> 200 Filtered upcoming events (starts_at > clock.now()), soonest first. Query params (all optional, combinable, case-insensitive partial match for text): q (matches name), venue, category, date_from, date_to, min_price, max_price. Rejects min_price > max_price or date_from > date_to with 422.
+
+GET /api/events/{id} (Protected: User/Admin) -> 200 Event or 404.
+
+PUT /api/events/{id} (Admin) -> 200 Updated Event (partial update supported). Rejects duplicate event_code on a different event (409), allows keeping its own event_code, rejects past starts_at (422), rejects seats_available < 0 (422).
+
+DELETE /api/events/{id} (Admin) -> 204 No Content. Rejects with 409 if confirmed bookings exist for the event.
+
+POST /api/events/{id}/add-seats (Admin) -> Body {"seats": 50} (strict positive integer >= 1; reject <= 0, floats, booleans, strings with 422). Atomically increments seats_available and returns 200 updated Event.
+
+POST /api/events/{id}/book (Protected: User/Admin) -> Body {"tickets": 2}.
+
+Strict integer validation (>= 1, reject 0, -1, 1.5, "2", true, null, missing with 422).
+
+Reject if event.starts_at <= clock.now() (400).
+
+Atomic Seat Decrement (Zero Overselling): Never do a separate Python if event.seats_available >= tickets check-then-write. Execute a single atomic SQL conditional update inside the transaction:
+
+SQL
+UPDATE events
+SET seats_available = seats_available - :tickets
+WHERE id = :event_id AND seats_available >= :tickets
+If result.rowcount == 0, roll back and raise 400 INSUFFICIENT_SEATS without modifying inventory.
+
+Store Booking with unit_price = event.ticket_price (price snapshot at booking time), total_price = event.ticket_price * tickets, booked_at = clock.now(), status = "confirmed". Return 201.
+
+GET /api/bookings/me (Protected: User/Admin) -> 200 Caller's bookings only, ordered newest first (booked_at DESC), each embedding event summary (id, event_code, name, venue, category, starts_at).
+
+POST /api/bookings/{id}/cancel (Protected: Booking Owner only) -> 200 Cancelled Booking.
+
+404 if booking not found; 403 if booking.user_id != current_user.id.
+
+400 if event.starts_at <= clock.now() (event already started).
+
+Atomic Status Flip (Zero Double-Refund): Execute conditional update UPDATE bookings SET status = 'cancelled', cancelled_at = :now WHERE id = :id AND status = 'confirmed'. If rowcount == 0, raise 409 ALREADY_CANCELLED. Only when rowcount == 1, atomically increment events.seats_available = seats_available + booking.tickets in the same transaction.
+
+SECTION 4: PHASED EXECUTION PLAN (STOP AFTER EACH PHASE)
+Phase 0: Workspace Inspection, AGENTS.md & Scaffolding
+Inspect workspace, Python, Node, and Git configuration (do not overwrite global git user/email).
+
+Initialize clean monorepo structure (backend/, frontend/, docs/, prompts/, .github/workflows/), .gitignore, .gitmessage, AGENTS.md, DECISIONS.md, and docs/ASSIGNMENT.md.
+
+Run TDD cycle for GET /api/health (test(red) -> feat(green)) and configure .github/workflows/ci.yml.
+
+STOP & REPORT.
+
+Phase 1: Backend Core, Auth & Events (Strict TDD Cycles)
+Execute one test(red) -> feat(green) -> refactor cycle per slice:
+
+Database engine, session, SQLite pragmas, User/Event/Booking ORM models & CheckConstraints.
+
+Security (bcrypt hash/verify, PyJWT encode/decode, expired & tampered token rejection) + Clock & ensure_utc.
+
+POST /api/auth/register (201, no password hash exposed, 409 duplicate email case-insensitive, 422 invalid input, ignores client role).
+
+POST /api/auth/login (200 Bearer token, 401 identical message for bad password & unknown email) + Auth/Admin guards (401 missing/invalid/expired JWT, 403 non-admin).
+
+POST /api/events (Admin 201, User 403, duplicate event_code 409, past starts_at 422, negative price/seats 422, invalid category 422).
+
+GET /api/events (upcoming only, soonest first) & GET /api/events/{id} (200, 404).
+
+GET /api/events/search (each filter standalone + all combined + case-insensitive partial match + inclusive date range + min > max 422).
+
+PUT /api/events/{id}, DELETE /api/events/{id} (including 409 when confirmed bookings exist), and POST /api/events/{id}/add-seats (strict positive int validation + atomic increment).
+
+STOP & REPORT.
+
+Phase 2: Booking Engine & Concurrency (Hand-Written Lane Checkpoint)
+STOP BEFORE WRITING BOOKING/CANCEL CODE and ask me: "Do you want to write the Booking & Cancellation tests and service logic yourself for your hand-written Git lane, or should I scaffold the failing tests first?"
+
+Ensure full test coverage across:
+
+Booking validation matrix (0, -1, 1.5, "2", true, null, missing -> 422, seats unchanged).
+
+Booking success (seats_available decrements, unit_price & total_price snapshot preserved even if admin later edits event price).
+
+Booking boundary & past-event rules (starts_at <= now -> 400; starts_at == now + 1s -> 201).
+
+True concurrency test: two threads/sessions simultaneously booking the final 1 seat -> exactly 1 succeeds (201), 1 fails (400), seats_available == 0.
+
+GET /api/bookings/me (isolation between users, newest first, includes cancelled).
+
+POST /api/bookings/{id}/cancel (owner succeeds & restores seats; non-owner 403; double cancel 409 with seats unchanged; started event 400; unknown ID 404).
+
+Uniform JSON error shape verification across 401, 403, 404, 409, 422.
+
+Add idempotent scripts/seed.py and wire seed_if_empty() into FastAPI lifespan startup (Admin: admin@eventhub.demo / Admin@123, User: user@eventhub.demo / User@123, plus 6 diverse upcoming events including 1 low-stock and 1 sold-out event).
+
+Run ruff check . and pytest --cov=app --cov-report=term-missing (verify >= 90% coverage) and save real output to docs/test-report.md.
+
+STOP & REPORT.
+
+Phase 3: Frontend SPA & Automated Tests (frontend/)
+Build a cohesive, modern editorial React + TypeScript + Tailwind SPA (avoid generic boilerplate dashboards):
+
+Auth (/login, /register): Validated forms, API error banners, loading states, and one-click "Fill Demo User" & "Fill Demo Admin" helper buttons on /login.
+
+Events Dashboard (/):
+
+Responsive card grid with skeleton loaders, empty state, error retry state, and a friendly "Waking up server..." banner if the initial Render free-tier cold start exceeds 3 seconds.
+
+Search & filter bar: debounced text search (q), venue filter, category chips (All, Concert, Conference, Sports, Theatre), date range (from/to), price range (min/max), and Clear Filters button.
+
+Event cards showing event_code, category badge, formatted local date/time, venue, ticket price, remaining seats (with low-stock indicator), and Book button—automatically disabled with visible badge (Sold Out or Event Started) when seats_available === 0 or starts_at <= now.
+
+Booking Modal: Ticket quantity stepper (1 to seats_available), live total price calculation, double-submit prevention, toast confirmation, immediate inventory refresh, and quick link to /bookings.
+
+My Bookings (/bookings): User's bookings sorted newest first, status badges (Confirmed / Cancelled), price & timestamp details, and Cancel Booking button (with confirmation dialog) shown only when status === "confirmed" and event hasn't started.
+
+Admin Panel (/admin, protected by role === "admin"): Events table with Create Event modal, Edit Event modal, Delete Event confirmation, and + Add Seats modal with inline error handling (including duplicate event_code).
+
+Frontend Tests (Vitest + React Testing Library — >= 12 tests): Cover disabled Book button (sold out & past event), stepper min/max bounds, Cancel button visibility rules, protected/admin route redirects, login error handling, and search filter query params.
+
+STOP & REPORT.
+
+Phase 4: Production Deployment Config (Render + Neon + Vercel)
+Configure frontend/vercel.json SPA rewrites, backend/requirements.txt (including psycopg[binary]), CORS origins handling, and health check endpoint /api/health.
+
+Provide exact step-by-step instructions for connecting Neon PostgreSQL, Render Web Service, and Vercel Frontend, and verify end-to-end production flow.
+
+STOP & REPORT.
+
+Phase 5: Final Documentation & Audit
+Draft TESTING.md and README.md (with architecture overview, API table, explicit assumptions, local & Docker/env setup commands, embedded screenshot links in docs/screenshots/, and real Pytest + Vitest coverage tables).
+
+Create a structured skeleton for ## My AI Usage listing the tools used (Antigravity, OpenCode, Gemini/ChatGPT) and ask me for my personal reflection and real debugging notes before finalizing.
+
+Run final audit across all assignment deliverables and prompts/.
+
+BEFORE YOU START
+Reply with:
+
+A 10-line summary of the requirements and architecture.
+
+Environment check results (python --version, node --version, git status, git config user.name).
+
+The exact first five commits you will make in Phase 0.
+
+Then wait for me to say "continue".
+
+
+---
+
+### How to Run Your Antigravity + OpenCode + Hand-Written Workflow Smoothly
+
+1. **Keep Antigravity as your primary workspace & driver:** Paste the Master Prompt into a fresh Antigravity session inside your brand-new `event-ticket-booking-system` folder.
+2. **Use your Hand-Written Lane in Phase 2:** When Antigravity pauses at **Phase 2 (Booking & Cancellation)**, write `test_bookings.py` and `booking_service.py` yourself and commit them **without** a `Co-authored-by` trailer. That takes ~1.5 hours, gives you authentic solo commits on the exact component interviewers grill you on most, and lets you ask Antigravity afterward to review your code (and commit any AI-suggested fixes *with* the trailer).
+3. **Archive Every Session in `prompts/` as You Go:**
+   * **Antigravity:** Export the raw conversation (via Antigravity's export option / Antigravity History extension, or paste the full unedited transcript into `prompts/antigravity-01-build.md`).
+   * **OpenCode (if used for CLI reviews/tests):** Run `opencode session list` and `opencode export <session-id> > prompts/opencode-01.json`.
+   * **This & Earlier Planning Chats:** Save the full unedited transcripts into `prompts/gemini-planning.md`, `prompts/claude-planning.md`, and `prompts/chatgpt-planning.md`.
+
+<FollowUp label="Want me to generate the starter AGENTS.md, .gitmessage, and .github/workflows/ci.yml files so you can drop them straight into Phase 0?" query="Generate the complete, ready-to-save starter files for Phase 0: AGENTS.md, .gitmessage, backend/ruff.toml, backend/pytest.ini, frontend/vercel.json, and .github/workflows/ci.yml."/>
+what thinking effort should i use in antgravity hydrogen
+
+Use Medium as your default in Google Antigravity with Gemini 4 Hydrogen, switching to High for architecture, concurrency, and TDD test design, and Low (or standard fast mode) for boilerplate and styling. Because Hydrogen is a fast model, High thinking adds minimal overhead while preventing subtle race conditions and validation bugs that cost marks in grading.
+
+Thinking Effort	When to Use It in This Project	Why It Fits
+High	Phase 0 (Planning & Schema), Phase 1–2 (TDD Red tests, Auth/RBAC, Atomic Booking & Concurrency), and Security/Diff Reviews	Prevents subtle bugs like non-atomic seat reads, FastAPI route-ordering collisions (/search vs. /{id}), naive vs. UTC SQLite datetime mismatches, and missed validation edge cases (1.5, "2", true).
+Medium (Default)	Phase 1 (feat(green) CRUD & Search endpoints), Phase 3 (React state, Axios 401 handling, Booking/Cancel modals, Vitest tests)	Once your failing tests define the exact contract, Medium reasons cleanly through implementation and multi-file wiring without overthinking routine code.
+Low (or Fast mode)	Scaffolding (.gitignore, .env.example, ruff.toml, vercel.json), Tailwind CSS layout polish, and README / docs formatting	Purely mechanical tasks where extra reasoning tokens add latency without improving code quality.
+Practical Rule of Thumb While Running the Kata
+Writing test(red) commits: Set High so Hydrogen thinks through boundary conditions (exact sell-out, 1-second-before-start booking, double cancellation, non-owner 403).
+
+Writing feat(green) commits: Drop to Medium—the test suite already constrains the behavior.
+
+Debugging a failing test or race condition: Switch back to High before asking it to diagnose the root cause so it fixes the underlying logic rather than patching symptoms.
+
+Want me to generate the Phase 0 starter files (AGENTS.md, .gitmessage, and CI workflow)?
+
+Yes
+Running the environment and workspace check (python --version, node --version, git status, and git config user.name); waiting for the command to finish.
+
+
+
+
+
+
+10-Line Summary of Requirements & Architecture
+
+
+System Goal: Build and deploy a full-stack Event Ticket Booking System following strict Red-Green-Refactor TDD, clean layered architecture, and transparent AI co-authorship.
+
+Backend Stack: FastAPI + SQLAlchemy 2.0 + Pydantic v2 on Python, secured with PyJWT (HS256) and bcrypt (avoiding passlib), using uniform JSON error responses across all status codes.
+
+Database & Time: File-based SQLite locally (with PRAGMA foreign_keys=ON, WAL mode, and temp-file isolation per Pytest) and Neon PostgreSQL in production, normalizing all datetimes via an injectable UTC clock (ensure_utc).
+
+Auth & Events: Role-based JWT auth (user / admin) with registration, login, upcoming-only event listing, combinable search/filters (/api/events/search mounted before /{event_id}), and admin CRUD + seat additions.
+
+Atomic Booking Engine: Zero-overselling bookings via single conditional SQL UPDATE ... WHERE seats_available >= :tickets, price snapshots (unit_price), and atomic single-refund cancellation before event start.
+
+Frontend Stack: React 18, TypeScript, Vite, Tailwind CSS, React Router v6, and Axios with JWT interceptor and 401 handling, tested via Vitest + React Testing Library.
+
+Frontend Features: Auth pages with demo quick-fill, searchable/filterable upcoming events grid with cold-start banner, ticket quantity modal, My Bookings cancellation flow, and Admin management panel.
+
+Quality & CI: Backend Pytest coverage >= 90% including multi-threaded concurrency tests, Ruff lint/formatting, and GitHub Actions CI running backend and frontend checks.
+
+Deployment & Docs: Production deployment on Render (backend) + Neon (PostgreSQL) + Vercel (frontend SPA), plus README.md, DECISIONS.md, TESTING.md, and real docs/test-report.md & screenshots.
+
+Submission Integrity: Honest Git history with two-blank-line Co-authored-by trailers, a dedicated hand-written lane if requested, and complete unedited session exports preserved in prompts/.
+
+2. Environment Check Results
+
+
+Workspace (C:\Users\naman\Downloads\IncuByte_Assignment): Currently empty (no files or local .git directory yet).
+
+python --version: Python 3.13.5 (note: newer than 3.12; we will verify compatible package versions such as psycopg[binary], pydantic, sqlalchemy, and bcrypt during Phase 0/1 setup).
+
+node --version: v22.17.0
+
+git config user.name: Naman
+
+git status: Detected an existing Git repository two levels up at C:\Users\naman (On branch main, listing untracked folders in your home directory). In Phase 0, we will initialize a fresh, isolated Git repository directly inside C:\Users\naman\Downloads\IncuByte_Assignment (git init -b main) so this kata has a clean, standalone commit history starting today.
+
+3. Exact First Five Commits for Phase 0
+
+
+chore: initialize repository config, gitignore, commit template, and agent guidelines
+
+Initializes git init -b main in C:\Users\naman\Downloads\IncuByte_Assignment and adds .gitignore, .gitmessage, and AGENTS.md.
+
+
+docs: add verbatim assignment specification and initial architectural decisions
+
+Adds docs/ASSIGNMENT.md, docs/DECISIONS.md, and reserves prompts/ directory structure (e.g., prompts/.gitkeep).
+
+
+chore(backend): scaffold FastAPI project structure, dependencies, and test tooling
+
+Creates backend/ directory layout, backend/requirements.txt, backend/pytest.ini, backend/ruff.toml, backend/.env.example, and empty package/module markers needed for test collection.
+
+
+test(red): add failing test for GET /api/health endpoint
+
+Writes backend/tests/api/test_health.py verifying GET /api/health returns 200 {"status": "ok"} and confirms pytest fails as expected before implementation.
+
+
+feat(green): implement FastAPI app factory, health endpoint, and CI workflow
+
+Implements minimal backend/app/main.py + backend/app/api/routers/health.py to make pytest pass, scaffolds frontend/.env.example & frontend/vercel.json, and adds .github/workflows/ci.yml.
+
+
+(All commits generated with my assistance will include an honest description and two blank lines followed by Co-authored-by: Antigravity <AI@users.noreply.github.com>.)
+
+Reply "continue" when you are ready for me to execute Phase 0.
+
+Antigravity's Phase 0 plan and environment check look clean—you are ready to reply continue in Antigravity.
+
+Two Quick Things to Watch During Phase 0
+Isolated Git Root (C:\Users\naman parent repo): Because your user home directory has a .git folder two levels up, confirm after Commit 1 that git rev-parse --show-toplevel outputs C:/Users/naman/Downloads/IncuByte_Assignment so no commits ever touch the parent repository.
+
+Python 3.13.5 Local vs. Render: Local Python 3.13.5 works fine with recent pydantic, sqlalchemy, bcrypt, and psycopg[binary] wheels, and Antigravity's Co-authored-by: Antigravity <AI@users.noreply.github.com> trailer matches the assignment specification verbatim.
+
+Reply to Paste into Antigravity
+Plaintext
+continue — also ensure `git rev-parse --show-toplevel` points strictly to this project folder after `git init`, and keep the `ci:` workflow commit separate from `feat(green): implement health endpoint`.
+Paste back Antigravity's Phase 0 Report once it finishes, and we will verify the generated files before kicking off Phase 1 (Backend TDD).
+
+Want a checklist of what to verify in Antigravity's Phase 0 report before starting Phase 1?
+
+Yes
+Summary of What Was Built
+
+Backend (backend/)
+
+
+Core & Database (app/core/, app/db/):
+config.py: Pydantic settings for DATABASE_URL, JWT settings, seeded admin credentials, and CORS_ORIGINS.
+
+clock.py: Clock protocol, SystemClock, and ensure_utc() normalization.
+
+security.py: bcrypt password hashing/verification and PyJWT HS256 token creation/decoding.
+
+exceptions.py: AppError and uniform JSON handlers ({"error": {"code", "message", "details"}}) for validation, HTTP, and domain errors.
+
+session.py: SQLAlchemy 2.0 engine factory enabling SQLite PRAGMA foreign_keys=ON, PRAGMA journal_mode=WAL, and PRAGMA busy_timeout=5000.
+
+
+Authentication & RBAC:
+user.py, user_repository.py, auth_service.py, dependencies.py, auth.py.
+
+Endpoints: POST /api/auth/register, POST /api/auth/login, GET /api/auth/me.
+
+
+Events CRUD & Search:
+event.py, event_repository.py, event_service.py, events.py.
+
+GET /api/events/search is mounted before GET /api/events/{event_id}, supporting filters by name, venue, category, q, date_from, date_to, min_price, and max_price. Admin-only POST, PUT, and DELETE enforce case-insensitive event_code uniqueness.
+
+
+Bookings, Add Seats, & Atomic Cancellation:
+booking.py, booking_repository.py, booking_service.py, bookings.py.
+
+Atomic conditional SQL updates for seat decrements (WHERE seats_available >= tickets), seat additions (POST /api/events/{id}/add-seats), price snapshotting, past-event guards, and single-use owner-only cancellation (POST /api/bookings/{id}/cancel).
+
+
+Startup Seeding & CORS:
+seed.py and main.py idempotently seed the configured admin account (admin@eventhub.demo / Admin@123) and sample events on startup.
+
+
+Frontend (frontend/)
+
+
+React 18 + TypeScript + Vite + Tailwind CSS + React Router v6 + Axios SPA:
+
+AuthContext.tsx, client.ts, endpoints.ts
+
+Pages & Components: LoginPage.tsx, RegisterPage.tsx, DashboardPage.tsx, EventCard.tsx, MyBookingsPage.tsx, AdminPage.tsx, Navbar.tsx.
+
+
+Documentation & Screenshots
+
+
+README.md with setup steps, API summary, test report, live screenshots (login.png, dashboard.png, bookings.png, admin.png), and the My AI Usage section.
+
+Verification Results (after final commit)
+
+
+Backend Lint: ruff check . — All checks passed!
+
+Backend Tests: pytest --cov=app --cov-report=term-missing — 30 passed, 95% coverage (749 statements, 37 missed), including multi-threaded SQLite concurrency tests (test_concurrent_bookings_do_not_oversell_seats, test_concurrent_cancellations_refund_seats_once).
+
+Frontend Tests: npx vitest run — 4 test files passed (5 tests) (LoginPage.test.tsx, DashboardPage.test.tsx, MyBookingsPage.test.tsx, AdminPage.test.tsx).
+
+Frontend Build: npm run build (tsc -b && vite build) — succeeded cleanly (dist/index.html, CSS, and JS bundles emitted).
+
+Next Step for Submission
+
+
+Export and commit your complete raw AI conversation history files into prompts/ (untouched/unsummarized, per ASSIGNMENT.md) before pushing or creating your .bundle file.
+
+95% backend coverage with multi-threaded concurrency tests, clean Ruff checks, and a passing Vite production build puts you in a strong position. Before pushing to GitHub and deploying, run a 5-minute pre-submission audit to catch three subtle gotchas and complete your live deployment.
+
+1. Pre-Deployment Code & Edge-Case Audit
+Run this quick check (or paste it into Antigravity) to verify three common traps before deploying:
+
+Pydantic v2 Strict Integer Check (tickets & seats): By default, Pydantic v2 coerces "2" and true into int (2 and 1). Verify schemas/booking.py and schemas/event.py use StrictInt (or Field(gt=0, strict=True)) so "2", true, and 1.5 return 422 without touching seats_available.
+
+PostgreSQL Driver & Vercel SPA Routing:
+
+Confirm psycopg[binary] is listed in backend/requirements.txt (required for Neon PostgreSQL on Render).
+
+Confirm frontend/vercel.json exists so direct refreshes on /bookings or /admin do not return a Vercel 404:
+
+JSON
+{
+  "rewrites": [{ "source": "/(.*)", "destination": "/index.html" }]
+}
+Git History & Clean Tree Verification (PowerShell):
+
+PowerShell
+git status
+git log --oneline -n 25
+git log --format=fuller -n 5
+Verify that:
+
+test(red) -> feat(green) commits are clearly separated.
+
+Every AI-assisted commit has two blank lines + Co-authored-by: Antigravity <AI@users.noreply.github.com>.
+
+No .env or *.db files are tracked (git ls-files *.db .env).
+
+2. Live Deployment Runbook (Neon + Render + Vercel)
+Database — Neon (Free PostgreSQL):
+
+Create a project on neon.tech and copy the connection string.
+
+Change the scheme prefix from postgresql:// to postgresql+psycopg:// (keep ?sslmode=require).
+
+Backend — Render (Web Service):
+
+Push your repo to GitHub, then create a New Web Service on render.com connected to your repo.
+
+Root Directory: backend
+
+Build Command: pip install -r requirements.txt
+
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+Environment Variables:
+
+DATABASE_URL = postgresql+psycopg://<user>:<pass>@<host>/<db>?sslmode=require
+
+JWT_SECRET = strong random 32+ char string
+
+ADMIN_EMAIL = admin@eventhub.demo
+
+ADMIN_PASSWORD = Admin@123
+
+CORS_ORIGINS = * (update to your exact Vercel URL right after Step 3)
+
+Verify https://<your-render-service>.onrender.com/api/health returns {"status":"ok"}.
+
+Frontend — Vercel:
+
+Import the same GitHub repo in vercel.com with Root Directory set to frontend (Framework: Vite).
+
+Environment Variable: VITE_API_BASE_URL = https://<your-render-service>[.onrender.com/api](https://.onrender.com/api) (match the exact env var name used in frontend/src/api/client.ts).
+
+Deploy, copy your https://<your-app>.vercel.app URL, paste it into Render's CORS_ORIGINS, and redeploy Render.
+
+Update README.md with both live URLs and demo credentials (admin@eventhub.demo / Admin@123).
+
+3. Final prompts/ & Submission Audit
+Archive Every Unedited AI Conversation in prompts/:
+
+Export your raw Antigravity session transcript(s) into prompts/antigravity/ without editing or summarizing.
+
+Export or save this complete, unedited Gemini planning/review session into prompts/gemini/ (plus any OpenCode/Claude/ChatGPT transcripts you used).
+
+Review README.md -> ## My AI Usage: Make sure the reflection sounds genuinely like you, lists Antigravity and Gemini (and any other tool used), and mentions specific things you verified or caught during development.
+
+Final Repository Check: Open your public GitHub URL in an incognito browser window to confirm README.md, screenshots, prompts/, and live links render cleanly.
+
+Want me to generate a quick interview cheat-sheet covering the atomic booking SQL, TDD commits, and architecture decisions?
+
+Yes
+Checking configured git remotes, prompts/, and available CLI tools.
+
+Updated README.md with the Neon/Render/Vercel deployment architecture and refined the My AI Usage section to list both Gemini and Antigravity along with the specific fixes verified during testing (StrictInt on seats_available, PyJWT iat clock validation, email-validator .test domain fix, vite.config.ts/vitest.config.ts separation, and normalizeApiBaseUrl()). The repository working tree is clean on commit 4d486a9.
+
+Actions That Require Your Manual / Account Access
+
+
+GitHub Remote & Live Deployment (Neon + Render + Vercel):
+No git remote (git remote -v is empty) or Neon/Render/Vercel CLI sessions are configured in this environment, so I cannot create/push to your GitHub repository or provision external cloud services on your behalf.
+
+Once you push to GitHub and deploy Neon, Render, and Vercel using your runbook, update README.md with the live frontend/backend URLs and set Render's CORS_ORIGINS to your Vercel origin.
+
+
+Archiving Raw AI Transcripts in prompts/:
+Per AGENTS.md, I must not modify files inside prompts/, and the external Gemini chat transcript is outside this workspace.
+
+After ending this session, copy your unedited Antigravity transcript from C:\Users\naman\.gemini\antigravity\brain\c9186063-cda5-43c8-933a-19d76e359db4\.system_generated\logs\transcript_full.jsonl (and/or transcript.jsonl) into prompts/antigravity/, save your unedited Gemini conversation into prompts/gemini/, commit them, and push (or run git bundle create <your-full-name>.bundle --all).
+
+
+Execute these steps in PowerShell from C:\Users\naman\Downloads\IncuByte_Assignment to archive your transcripts, push to GitHub, and deploy live:
+
+1. Archive Raw AI Transcripts into prompts/
+Close or pause your active Antigravity session so transcript_full.jsonl finishes flushing to disk, then run:
+
+PowerShell
+New-Item -ItemType Directory -Force -Path "prompts\antigravity", "prompts\gemini" | Out-Null
+
+Copy-Item "C:\Users\naman\.gemini\antigravity\brain\c9186063-cda5-43c8-933a-19d76e359db4\.system_generated\logs\transcript_full.jsonl" -Destination "prompts\antigravity\transcript_full.jsonl"
+Copy this entire unedited Gemini conversation (and any other planning LLM chat you used earlier) verbatim into prompts\gemini\gemini-session.md (do not summarize or trim).
+
+Verify prompts/ contains the raw files and commit them:
+
+PowerShell
+git add prompts/
+git commit -m "docs: archive raw unedited AI session transcripts in prompts/"
+2. Create the Public GitHub Repository & Push
+Create a new Public repository named event-ticket-booking-system on GitHub (leave Add a README and .gitignore unchecked).
+
+Connect the remote and push main:
+
+PowerShell
+git remote add origin https://github.com/Naman-the-Ace/event-ticket-booking-system.git
+git push -u origin main
+3. Deploy Live (Neon PostgreSQL → Render API → Vercel SPA)
+Neon (PostgreSQL Database):
+
+Create a project on Neon and copy the connection string.
+
+Replace postgresql:// with postgresql+psycopg:// (keep ?sslmode=require).
+
+Render (FastAPI Backend):
+
+Create a New Web Service connected to Naman-the-Ace/event-ticket-booking-system.
+
+Root Directory: backend
+
+Build Command: pip install -r requirements.txt
+
+Start Command: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+
+Environment Variables:
+
+DATABASE_URL = postgresql+psycopg://<user>:<pass>@<host>/<db>?sslmode=require
+
+JWT_SECRET = strong random 32+ character string
+
+ADMIN_EMAIL = admin@eventhub.demo
+
+ADMIN_PASSWORD = Admin@123
+
+CORS_ORIGINS = * (temporary until Vercel gives you the final URL)
+
+Open https://<your-render-service>[.onrender.com/api/health](https://.onrender.com/api/health) and confirm {"status":"ok"}.
+
+Vercel (React Frontend):
+
+Import Naman-the-Ace/event-ticket-booking-system in Vercel.
+
+Root Directory: frontend (Framework Preset: Vite).
+
+Environment Variable: Set VITE_API_BASE_URL (match the exact variable name in frontend/.env.example) to https://<your-render-service>[.onrender.com/api](https://.onrender.com/api).
+
+Deploy and copy your live https://<your-app>.vercel.app URL.
+
+Lock CORS & Add Live Links to README.md:
+
+Update CORS_ORIGINS in Render to https://<your-app>.vercel.app (without a trailing slash) and trigger a Render redeploy.
+
+Paste your live Frontend and Backend /docs URLs into README.md, then commit and push:
+
+PowerShell
+git add README.md
+git commit -m "docs: add live Vercel and Render deployment URLs to README"
+git push
+4. Final Pre-Submission Check
+Test on the live Vercel URL in an Incognito window: register a user, book tickets, cancel a booking, and log in as admin@eventhub.demo / Admin@123 to add seats.
+
+Open [https://github.com/Naman-the-Ace/event-ticket-booking-system](https://github.com/Naman-the-Ace/event-ticket-booking-system) in Incognito to verify the repo is public, CI is green, screenshots render in README.md, and prompts/ contains your unedited transcripts.
+
+Want a concise interview prep guide covering your atomic SQL booking logic, TDD commits, and technical fixes?
+
