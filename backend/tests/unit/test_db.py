@@ -1,7 +1,8 @@
 from pathlib import Path
 
-from app.db.session import create_db_engine, create_session_factory
 from sqlalchemy import text
+
+from app.db.session import create_db_engine, create_session_factory
 
 
 def test_sqlite_engine_enables_foreign_keys_and_wal(tmp_path: Path) -> None:

@@ -1,8 +1,8 @@
-from app.core.exceptions import AppError
 from fastapi import APIRouter
 from fastapi.testclient import TestClient
 from pydantic import BaseModel
 
+from app.core.exceptions import AppError
 from app.main import create_app
 
 
