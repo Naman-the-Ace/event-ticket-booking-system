@@ -148,55 +148,58 @@ export function AdminPage() {
   const analyticsById = new Map(analytics?.events.map((item) => [item.event_id, item]) ?? []);
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <Navbar />
 
       <main className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">Admin Studio</h1>
-          <p className="text-sm text-slate-500">
-            Track revenue and occupancy, create events, update schedules or pricing, and add seats.
+          <h1 className="font-display text-3xl font-bold text-white">Admin Studio</h1>
+          <p className="mt-1 text-sm text-[#A1A1AA]">
+            Monitor confirmed revenue, occupancy rates, schedules, pricing, and seat inventory.
           </p>
         </div>
 
         {analytics && (
-          <section aria-label="Revenue and Occupancy Analytics" className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <section
+            aria-label="Revenue and Occupancy Analytics"
+            className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4"
+          >
+            <div className="neo-card p-5">
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                 <span>Confirmed Revenue</span>
-                <DollarSign className="h-4 w-4 text-emerald-600" />
+                <DollarSign className="h-4 w-4 text-[#A3E635]" />
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+              <p className="mt-2 font-mono text-2xl font-bold text-[#A3E635]">
                 ${analytics.total_revenue.toFixed(2)}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="neo-card p-5">
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                 <span>Tickets Sold</span>
-                <Ticket className="h-4 w-4 text-indigo-600" />
+                <Ticket className="h-4 w-4 text-[#C084FC]" />
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+              <p className="mt-2 font-mono text-2xl font-bold text-white">
                 {analytics.total_tickets_sold}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="neo-card p-5">
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                 <span>Upcoming Events</span>
-                <TrendingUp className="h-4 w-4 text-sky-600" />
+                <TrendingUp className="h-4 w-4 text-[#38BDF8]" />
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+              <p className="mt-2 font-mono text-2xl font-bold text-white">
                 {analytics.upcoming_events} / {analytics.total_events}
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
-              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+            <div className="neo-card p-5">
+              <div className="flex items-center justify-between font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]">
                 <span>Cancelled Bookings</span>
-                <BarChart3 className="h-4 w-4 text-amber-600" />
+                <BarChart3 className="h-4 w-4 text-[#FBBF24]" />
               </div>
-              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+              <p className="mt-2 font-mono text-2xl font-bold text-[#FBBF24]">
                 {analytics.cancelled_bookings}
               </p>
             </div>
@@ -206,7 +209,7 @@ export function AdminPage() {
         {feedback && (
           <div
             role="status"
-            className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm font-medium text-emerald-800"
+            className="mb-5 rounded-xl border-2 border-[#A3E635] bg-[#A3E635]/15 px-4 py-3 text-sm font-semibold text-[#D9F99D]"
           >
             {feedback}
           </div>
@@ -215,15 +218,15 @@ export function AdminPage() {
         {error && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+            className="mb-5 rounded-xl border-2 border-[#FB7185] bg-[#FB7185]/15 px-4 py-3 text-sm font-semibold text-[#FDA4AF]"
           >
             {error}
           </div>
         )}
 
         <div className="grid gap-8 lg:grid-cols-3">
-          <section className="rounded-2xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-1">
-            <h2 className="mb-4 text-lg font-bold text-slate-900">
+          <section className="neo-card p-6 lg:col-span-1">
+            <h2 className="mb-4 font-display text-xl font-bold text-white">
               {editingId !== null ? "Edit Event" : "Create New Event"}
             </h2>
 
@@ -231,7 +234,7 @@ export function AdminPage() {
               <div>
                 <label
                   htmlFor="admin-code"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                 >
                   Event Code
                 </label>
@@ -242,14 +245,14 @@ export function AdminPage() {
                   value={eventCode}
                   onChange={(e) => setEventCode(e.target.value)}
                   placeholder="EVT-2026-01"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="neo-input"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-name"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                 >
                   Event Name
                 </label>
@@ -260,14 +263,14 @@ export function AdminPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Summer Indie Fest"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="neo-input"
                 />
               </div>
 
               <div>
                 <label
                   htmlFor="admin-venue"
-                  className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                  className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                 >
                   Venue
                 </label>
@@ -278,7 +281,7 @@ export function AdminPage() {
                   value={venue}
                   onChange={(e) => setVenue(e.target.value)}
                   placeholder="Grand Civic Arena"
-                  className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                  className="neo-input"
                 />
               </div>
 
@@ -286,7 +289,7 @@ export function AdminPage() {
                 <div>
                   <label
                     htmlFor="admin-category"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                   >
                     Category
                   </label>
@@ -294,7 +297,7 @@ export function AdminPage() {
                     id="admin-category"
                     value={category}
                     onChange={(e) => setCategory(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="neo-input"
                   >
                     <option value="concert">Concert</option>
                     <option value="conference">Conference</option>
@@ -306,7 +309,7 @@ export function AdminPage() {
                 <div>
                   <label
                     htmlFor="admin-starts"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                   >
                     Date & Time
                   </label>
@@ -316,7 +319,7 @@ export function AdminPage() {
                     required
                     value={startsAt}
                     onChange={(e) => setStartsAt(e.target.value)}
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="neo-input"
                   />
                 </div>
               </div>
@@ -325,7 +328,7 @@ export function AdminPage() {
                 <div>
                   <label
                     htmlFor="admin-price"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                   >
                     Ticket Price ($)
                   </label>
@@ -338,14 +341,14 @@ export function AdminPage() {
                     value={ticketPrice}
                     onChange={(e) => setTicketPrice(e.target.value)}
                     placeholder="49.50"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="neo-input"
                   />
                 </div>
 
                 <div>
                   <label
                     htmlFor="admin-seats"
-                    className="mb-1 block text-xs font-semibold uppercase tracking-wide text-slate-600"
+                    className="mb-1 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
                   >
                     Seats Available
                   </label>
@@ -357,7 +360,7 @@ export function AdminPage() {
                     value={seatsAvailable}
                     onChange={(e) => setSeatsAvailable(e.target.value)}
                     placeholder="100"
-                    className="w-full rounded-xl border border-slate-300 px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+                    className="neo-input"
                   />
                 </div>
               </div>
@@ -366,7 +369,7 @@ export function AdminPage() {
                 <button
                   type="submit"
                   disabled={saving}
-                  className="flex-1 rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700 disabled:opacity-60"
+                  className="neo-btn-primary flex-1 py-2.5 text-sm"
                 >
                   {saving
                     ? "Saving..."
@@ -378,7 +381,7 @@ export function AdminPage() {
                   <button
                     type="button"
                     onClick={resetForm}
-                    className="rounded-xl border border-slate-300 px-4 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+                    className="neo-btn-secondary px-4 py-2.5 text-sm"
                   >
                     Cancel
                   </button>
@@ -388,12 +391,14 @@ export function AdminPage() {
           </section>
 
           <section className="space-y-4 lg:col-span-2">
-            <h2 className="text-lg font-bold text-slate-900">Manage Events ({events.length})</h2>
+            <h2 className="font-display text-xl font-bold text-white">
+              Manage Events ({events.length})
+            </h2>
 
             {loading ? (
-              <div className="h-48 animate-pulse rounded-2xl border border-slate-200 bg-white" />
+              <div className="h-48 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]" />
             ) : events.length === 0 ? (
-              <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-10 text-center text-sm text-slate-500">
+              <div className="rounded-2xl border-2 border-dashed border-[#2A2A3C] bg-[#15151F] p-10 text-center text-sm text-[#A1A1AA]">
                 No events found. Create one using the form on the left.
               </div>
             ) : (
@@ -401,32 +406,33 @@ export function AdminPage() {
                 const stats = analyticsById.get(ev.id);
 
                 return (
-                  <article
-                    key={ev.id}
-                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                  >
+                  <article key={ev.id} className="neo-card p-5">
                     <div className="flex flex-wrap items-start justify-between gap-4">
                       <div>
-                        <div className="flex items-center gap-2">
-                          <span className="font-mono text-xs font-semibold text-slate-500">
+                        <div className="flex flex-wrap items-center gap-2">
+                          <span className="rounded-md border border-[#2A2A3C] bg-[#0B0B10] px-2 py-0.5 font-mono text-xs font-bold text-[#A1A1AA]">
                             {ev.event_code}
                           </span>
-                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold capitalize text-slate-700">
+                          <span className="rounded-md border border-[#C084FC]/50 bg-[#A855F7]/20 px-2 py-0.5 font-mono text-[11px] font-bold uppercase text-[#E9D5FF]">
                             {ev.category}
                           </span>
                           {stats && (
-                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                            <span className="rounded-md border border-black bg-[#A3E635] px-2 py-0.5 font-mono text-[11px] font-bold text-[#09090B]">
                               {stats.occupancy_rate}% sold
                             </span>
                           )}
                         </div>
-                        <h3 className="mt-1 text-base font-bold text-slate-900">{ev.name}</h3>
-                        <p className="text-sm text-slate-600">
+                        <h3 className="mt-1.5 font-display text-lg font-bold text-white">
+                          {ev.name}
+                        </h3>
+                        <p className="text-sm text-[#A1A1AA]">
                           {ev.venue} • {new Date(ev.starts_at).toLocaleString()}
                         </p>
-                        <p className="mt-1 text-sm font-medium text-slate-800">
+                        <p className="mt-1.5 font-mono text-xs font-bold text-[#E4E4E7]">
                           ${ev.ticket_price.toFixed(2)} • {ev.seats_available} seats available
-                          {stats ? ` • ${stats.tickets_sold} sold ($${stats.revenue.toFixed(2)})` : ""}
+                          {stats
+                            ? ` • ${stats.tickets_sold} sold ($${stats.revenue.toFixed(2)})`
+                            : ""}
                         </p>
                       </div>
 
@@ -436,14 +442,14 @@ export function AdminPage() {
                           onClick={() =>
                             setAddingSeatsId((cur) => (cur === ev.id ? null : ev.id))
                           }
-                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                          className="neo-btn-primary px-3 py-1.5 text-xs"
                         >
                           <Plus className="h-3.5 w-3.5" />+ Add Seats
                         </button>
                         <button
                           type="button"
                           onClick={() => startEdit(ev)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                          className="neo-btn-secondary px-3 py-1.5 text-xs"
                         >
                           <Pencil className="h-3.5 w-3.5" />
                           Edit
@@ -451,7 +457,7 @@ export function AdminPage() {
                         <button
                           type="button"
                           onClick={() => handleDelete(ev)}
-                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                          className="neo-btn-danger px-3 py-1.5 text-xs"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                           Delete
@@ -462,11 +468,11 @@ export function AdminPage() {
                     {addingSeatsId === ev.id && (
                       <form
                         onSubmit={(e) => handleAddSeats(e, ev.id)}
-                        className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3"
+                        className="mt-4 flex flex-wrap items-center gap-3 rounded-xl border-2 border-[#2A2A3C] bg-[#0B0B10] p-3"
                       >
                         <label
                           htmlFor={`add-seats-${ev.id}`}
-                          className="text-xs font-semibold text-slate-700"
+                          className="font-mono text-xs font-bold uppercase text-[#A1A1AA]"
                         >
                           Seats to Add
                         </label>
@@ -477,12 +483,9 @@ export function AdminPage() {
                           required
                           value={seatsToAdd}
                           onChange={(e) => setSeatsToAdd(e.target.value)}
-                          className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                          className="w-24 rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] px-2.5 py-1.5 font-mono text-sm font-bold text-white focus:border-[#A3E635] focus:outline-none"
                         />
-                        <button
-                          type="submit"
-                          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                        >
+                        <button type="submit" className="neo-btn-primary px-3.5 py-1.5 text-xs">
                           Confirm Seats
                         </button>
                       </form>

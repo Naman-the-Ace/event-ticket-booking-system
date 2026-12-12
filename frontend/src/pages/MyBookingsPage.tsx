@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { CalendarClock, MapPin, QrCode, Ticket } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
@@ -47,21 +48,21 @@ export function MyBookingsPage() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-50">
+    <div className="min-h-screen">
       <Navbar />
 
       <main className="mx-auto max-w-5xl px-4 py-8 sm:px-6">
         <div className="mb-6">
-          <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
-          <p className="text-sm text-slate-500">
-            Review your reservations, open digital passes, or cancel tickets before an event starts.
+          <h1 className="font-display text-3xl font-bold text-white">My Bookings</h1>
+          <p className="mt-1 text-sm text-[#A1A1AA]">
+            Collectible passes for your reservations. Open QR passes or cancel before showtime.
           </p>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-6 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+            className="mb-6 rounded-xl border-2 border-[#FB7185] bg-[#FB7185]/15 px-4 py-3 text-sm font-semibold text-[#FDA4AF]"
           >
             {error}
           </div>
@@ -72,54 +73,59 @@ export function MyBookingsPage() {
             {[1, 2].map((n) => (
               <div
                 key={n}
-                className="h-32 animate-pulse rounded-2xl border border-slate-200 bg-white"
+                className="h-32 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]"
               />
             ))}
           </div>
         ) : bookings.length === 0 ? (
-          <div className="rounded-2xl border border-dashed border-slate-300 bg-white p-12 text-center">
-            <Ticket className="mx-auto h-8 w-8 text-slate-400" />
-            <p className="mt-3 text-base font-semibold text-slate-700">No bookings yet</p>
-            <p className="mt-1 text-sm text-slate-500">
-              Head over to Upcoming Events to reserve your first ticket.
+          <div className="rounded-2xl border-2 border-dashed border-[#2A2A3C] bg-[#15151F] p-12 text-center">
+            <Ticket className="mx-auto h-9 w-9 text-[#A3E635]" />
+            <p className="mt-3 font-display text-lg font-bold text-white">No bookings yet</p>
+            <p className="mt-1 text-sm text-[#A1A1AA]">
+              Head over to Upcoming Events to reserve your first pass.
             </p>
           </div>
         ) : (
           <div className="space-y-4">
-            {bookings.map((booking) => {
+            {bookings.map((booking, index) => {
               const hasStarted = new Date(booking.event.starts_at).getTime() <= Date.now();
               const canCancel = booking.status === "confirmed" && !hasStarted;
 
               return (
-                <article
+                <motion.article
                   key={booking.id}
-                  className="flex flex-col justify-between gap-4 rounded-2xl border border-slate-200 bg-white p-5 shadow-sm sm:flex-row sm:items-center"
+                  initial={{ opacity: 0, y: 10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.2, delay: Math.min(index * 0.04, 0.2) }}
+                  className="neo-card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center"
                 >
-                  <div className="space-y-1.5">
+                  <div className="space-y-2">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="font-mono text-xs font-semibold text-slate-500">
+                      <span className="rounded-md border border-[#2A2A3C] bg-[#0B0B10] px-2 py-0.5 font-mono text-xs font-bold text-[#A1A1AA]">
                         {booking.event.event_code}
                       </span>
                       <span
-                        className={`rounded-full px-2.5 py-0.5 text-xs font-semibold capitalize ${
+                        className={`rounded-md border border-black px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase ${
                           booking.status === "confirmed"
-                            ? "bg-emerald-100 text-emerald-800"
-                            : "bg-slate-200 text-slate-700"
+                            ? "bg-[#A3E635] text-[#09090B]"
+                            : "bg-[#FB7185] text-[#09090B]"
                         }`}
                       >
                         {booking.status}
                       </span>
                     </div>
 
-                    <h2 className="text-lg font-bold text-slate-900">{booking.event.name}</h2>
+                    <h2 className="font-display text-xl font-bold text-white">
+                      {booking.event.name}
+                    </h2>
 
-                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-slate-600">
+                    <div className="flex flex-wrap gap-x-5 gap-y-1 text-sm text-[#A1A1AA]">
                       <span className="flex items-center gap-1.5">
-                        <MapPin className="h-4 w-4 text-slate-400" />
+                        <MapPin className="h-4 w-4 text-[#C084FC]" />
                         {booking.event.venue}
                       </span>
                       <span className="flex items-center gap-1.5">
-                        <CalendarClock className="h-4 w-4 text-slate-400" />
+                        <CalendarClock className="h-4 w-4 text-[#A3E635]" />
                         {new Date(booking.event.starts_at).toLocaleString(undefined, {
                           dateStyle: "medium",
                           timeStyle: "short",
@@ -127,25 +133,23 @@ export function MyBookingsPage() {
                       </span>
                     </div>
 
-                    <p className="text-xs text-slate-500">
+                    <p className="font-mono text-xs text-[#71717A]">
                       Booked {new Date(booking.booked_at).toLocaleString()} •{" "}
-                      <span className="font-semibold text-slate-800">
-                        {booking.tickets} ticket(s)
-                      </span>{" "}
-                      • Total:{" "}
-                      <span className="font-semibold text-slate-900">
+                      <span className="font-bold text-white">{booking.tickets} ticket(s)</span> •
+                      Total:{" "}
+                      <span className="font-bold text-[#A3E635]">
                         ${booking.total_price.toFixed(2)}
                       </span>
                     </p>
                   </div>
 
-                  <div className="flex flex-wrap items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2.5">
                     {booking.status === "confirmed" && (
                       <>
                         <button
                           type="button"
                           onClick={() => setSelectedBooking(booking)}
-                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                          className="neo-btn-primary px-4 py-2 text-sm"
                         >
                           <QrCode className="h-4 w-4" />
                           View Ticket
@@ -154,14 +158,14 @@ export function MyBookingsPage() {
                           type="button"
                           disabled={!canCancel || cancellingId === booking.id}
                           onClick={() => handleCancel(booking.id)}
-                          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                          className="neo-btn-danger px-4 py-2 text-sm disabled:border-[#2A2A3C] disabled:bg-[#1C1C29] disabled:text-[#71717A] disabled:shadow-none"
                         >
                           {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
                         </button>
                       </>
                     )}
                   </div>
-                </article>
+                </motion.article>
               );
             })}
           </div>

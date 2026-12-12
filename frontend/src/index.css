@@ -2,3 +2,60 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --eh-canvas: #0b0b10;
+  --eh-surface: #15151f;
+  --eh-surface-elevated: #1c1c29;
+  --eh-border: #2a2a3c;
+  --eh-lime: #a3e635;
+  --eh-violet: #a855f7;
+  --eh-amber: #fbbf24;
+  --eh-coral: #fb7185;
+}
+
+@layer base {
+  body {
+    background-color: var(--eh-canvas);
+    background-image: radial-gradient(rgba(255, 255, 255, 0.08) 1px, transparent 1px);
+    background-size: 22px 22px;
+    color: #f4f4f5;
+    font-family: "Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  }
+}
+
+@layer components {
+  .neo-card {
+    @apply rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F] shadow-neo transition-all duration-200;
+  }
+
+  .neo-card-interactive {
+    @apply rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F] shadow-neo transition-all duration-200 hover:-translate-x-0.5 hover:-translate-y-0.5 hover:border-[#A3E635] hover:shadow-neo-lime;
+  }
+
+  .neo-btn {
+    @apply inline-flex items-center justify-center gap-1.5 rounded-xl border-2 border-black font-semibold shadow-neo transition-all duration-150 hover:-translate-x-0.5 hover:-translate-y-0.5 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-x-0 disabled:hover:translate-y-0;
+  }
+
+  .neo-btn-primary {
+    @apply neo-btn bg-[#A3E635] text-[#09090B] hover:bg-[#bef264];
+  }
+
+  .neo-btn-secondary {
+    @apply neo-btn border-[#2A2A3C] bg-[#1C1C29] text-[#F4F4F5] hover:border-[#C084FC] hover:text-white;
+  }
+
+  .neo-btn-danger {
+    @apply neo-btn bg-[#FB7185] text-[#09090B] hover:bg-[#fda4af];
+  }
+
+  .neo-input {
+    @apply w-full rounded-xl border-2 border-[#2A2A3C] bg-[#0B0B10] px-3.5 py-2.5 text-sm text-[#F4F4F5] placeholder-[#71717A] transition-colors focus:border-[#A3E635] focus:outline-none;
+  }
+}

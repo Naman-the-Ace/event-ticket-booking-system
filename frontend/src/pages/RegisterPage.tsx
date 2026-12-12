@@ -1,4 +1,5 @@
-import { Ticket } from "lucide-react";
+import { motion } from "framer-motion";
+import { Sparkles, Ticket } from "lucide-react";
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
@@ -30,22 +31,29 @@ export function RegisterPage() {
   };
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-slate-900 via-indigo-950 to-slate-900 px-4 py-12">
-      <div className="w-full max-w-md rounded-2xl border border-slate-800 bg-white p-8 shadow-2xl">
+    <div className="flex min-h-screen items-center justify-center px-4 py-12">
+      <motion.div
+        initial={{ opacity: 0, y: 14 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="w-full max-w-md rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F] p-8 shadow-neo-lg"
+      >
         <div className="mb-6 flex items-center gap-3">
-          <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-indigo-600 text-white shadow">
+          <span className="flex h-12 w-12 items-center justify-center rounded-xl border-2 border-black bg-[#A855F7] text-white shadow-neo">
             <Ticket className="h-6 w-6" />
           </span>
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Create your account</h1>
-            <p className="text-sm text-slate-500">Join EventHub and reserve seats in seconds</p>
+            <span className="inline-flex items-center gap-1 font-mono text-[11px] font-bold uppercase tracking-widest text-[#A3E635]">
+              <Sparkles className="h-3 w-3" /> All-Access Pass
+            </span>
+            <h1 className="font-display text-2xl font-bold text-white">Create your account</h1>
           </div>
         </div>
 
         {error && (
           <div
             role="alert"
-            className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm font-medium text-rose-700"
+            className="mb-4 rounded-xl border-2 border-[#FB7185] bg-[#FB7185]/15 px-4 py-3 text-sm font-semibold text-[#FDA4AF]"
           >
             {error}
           </div>
@@ -53,7 +61,10 @@ export function RegisterPage() {
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label htmlFor="reg-name" className="mb-1 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="reg-name"
+              className="mb-1.5 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
+            >
               Full Name
             </label>
             <input
@@ -63,12 +74,15 @@ export function RegisterPage() {
               value={name}
               onChange={(e) => setName(e.target.value)}
               placeholder="Alice Johnson"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="neo-input"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-email" className="mb-1 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="reg-email"
+              className="mb-1.5 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
+            >
               Email
             </label>
             <input
@@ -78,12 +92,15 @@ export function RegisterPage() {
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               placeholder="alice@example.com"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="neo-input"
             />
           </div>
 
           <div>
-            <label htmlFor="reg-password" className="mb-1 block text-sm font-medium text-slate-700">
+            <label
+              htmlFor="reg-password"
+              className="mb-1.5 block font-mono text-xs font-bold uppercase tracking-wider text-[#A1A1AA]"
+            >
               Password
             </label>
             <input
@@ -94,27 +111,26 @@ export function RegisterPage() {
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="At least 6 characters"
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2.5 text-sm text-slate-900 focus:border-indigo-500 focus:outline-none focus:ring-2 focus:ring-indigo-100"
+              className="neo-input"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting}
-            className="w-full rounded-xl bg-indigo-600 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:opacity-60"
+            className="neo-btn-primary w-full py-2.5 text-sm font-bold"
           >
             {submitting ? "Creating account..." : "Create Account"}
           </button>
         </form>
 
-        <p className="mt-6 text-center text-sm text-slate-600">
+        <p className="mt-6 text-center text-sm text-[#A1A1AA]">
           Already have an account?{" "}
-          <Link to="/login" className="font-semibold text-indigo-600 hover:underline">
+          <Link to="/login" className="font-bold text-[#A3E635] hover:underline">
             Sign in
           </Link>
         </p>
-      </div>
+      </motion.div>
     </div>
   );
 }
-

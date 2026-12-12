@@ -1,3 +1,4 @@
+import { motion } from "framer-motion";
 import { CalendarClock, MapPin, Printer, Ticket, X } from "lucide-react";
 
 import type { BookingItem } from "../types/api";
@@ -34,17 +35,25 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
   const cells = buildQrCells(`${passRef}:${booking.event.event_code}:${booking.tickets}`);
 
   return (
-    <div
+    <motion.div
       role="dialog"
       aria-modal="true"
       aria-labelledby="ticket-pass-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-slate-900/60 p-4 backdrop-blur-sm"
+      initial={{ opacity: 0 }}
+      animate={{ opacity: 1 }}
+      transition={{ duration: 0.18 }}
+      className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 p-4 backdrop-blur-sm"
     >
-      <div className="w-full max-w-md overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl">
-        <div className="flex items-center justify-between bg-gradient-to-r from-indigo-600 to-violet-600 px-6 py-4 text-white">
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        transition={{ duration: 0.2 }}
+        className="w-full max-w-md overflow-hidden rounded-2xl border-2 border-[#A3E635] bg-[#15151F] shadow-neo-lime"
+      >
+        <div className="flex items-center justify-between border-b-2 border-black bg-[#A3E635] px-6 py-4 text-[#09090B]">
           <div className="flex items-center gap-2">
             <Ticket className="h-5 w-5" />
-            <h2 id="ticket-pass-title" className="text-base font-bold">
+            <h2 id="ticket-pass-title" className="font-display text-base font-bold uppercase">
               Digital Event Pass
             </h2>
           </div>
@@ -52,25 +61,27 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
             type="button"
             aria-label="Close pass"
             onClick={onClose}
-            className="rounded-lg p-1 text-indigo-100 hover:bg-white/15 hover:text-white"
+            className="rounded-lg border-2 border-black bg-white p-1 text-[#09090B] transition hover:bg-[#09090B] hover:text-white"
           >
-            <X className="h-5 w-5" />
+            <X className="h-4 w-4" />
           </button>
         </div>
 
         <div className="space-y-5 p-6">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <span className="font-mono text-xs font-semibold text-indigo-600">
+              <span className="inline-block rounded-md border border-[#C084FC]/50 bg-[#A855F7]/20 px-2 py-0.5 font-mono text-xs font-bold text-[#C084FC]">
                 {booking.event.event_code}
               </span>
-              <h3 className="mt-0.5 text-xl font-extrabold text-slate-900">{booking.event.name}</h3>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                <MapPin className="h-4 w-4 text-slate-400" />
+              <h3 className="mt-1.5 font-display text-xl font-bold text-white">
+                {booking.event.name}
+              </h3>
+              <p className="mt-1.5 flex items-center gap-1.5 text-sm text-[#A1A1AA]">
+                <MapPin className="h-4 w-4 text-[#A3E635]" />
                 {booking.event.venue}
               </p>
-              <p className="mt-1 flex items-center gap-1.5 text-sm text-slate-600">
-                <CalendarClock className="h-4 w-4 text-slate-400" />
+              <p className="mt-1 flex items-center gap-1.5 text-sm text-[#A1A1AA]">
+                <CalendarClock className="h-4 w-4 text-[#C084FC]" />
                 {new Date(booking.event.starts_at).toLocaleString(undefined, {
                   dateStyle: "medium",
                   timeStyle: "short",
@@ -81,7 +92,7 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
             <svg
               aria-label={`QR code for ${passRef}`}
               viewBox="0 0 70 70"
-              className="h-20 w-20 shrink-0 rounded-xl border border-slate-200 bg-white p-1.5"
+              className="h-20 w-20 shrink-0 rounded-xl border-2 border-black bg-[#A3E635] p-1.5 shadow-neo"
             >
               {cells.map((filled, idx) =>
                 filled ? (
@@ -92,50 +103,55 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
                     width="9"
                     height="9"
                     rx="1.5"
-                    fill="#1e1b4b"
+                    fill="#09090B"
                   />
                 ) : null
               )}
             </svg>
           </div>
 
-          <div className="grid grid-cols-3 gap-3 rounded-2xl border border-dashed border-slate-300 bg-slate-50 p-4 text-center">
+          <div className="relative -mx-6 border-t-2 border-dashed border-[#2A2A3C]">
+            <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full border-2 border-[#2A2A3C] bg-[#0B0B10]" />
+            <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full border-2 border-[#2A2A3C] bg-[#0B0B10]" />
+          </div>
+
+          <div className="grid grid-cols-3 gap-3 rounded-xl border-2 border-[#2A2A3C] bg-[#0B0B10] p-4 text-center">
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Pass ID
               </p>
-              <p className="mt-0.5 font-mono text-sm font-bold text-slate-900">{passRef}</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-white">{passRef}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Tickets
               </p>
-              <p className="mt-0.5 text-sm font-bold text-slate-900">{booking.tickets}</p>
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#C084FC]">{booking.tickets}</p>
             </div>
             <div>
-              <p className="text-[11px] font-semibold uppercase tracking-wide text-slate-400">
+              <p className="font-mono text-[10px] font-bold uppercase tracking-wider text-[#71717A]">
                 Total Paid
               </p>
-              <p className="mt-0.5 text-sm font-bold text-emerald-700">
+              <p className="mt-0.5 font-mono text-sm font-bold text-[#A3E635]">
                 ${booking.total_price.toFixed(2)}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center justify-between text-xs text-slate-500">
+          <div className="flex items-center justify-between text-xs text-[#A1A1AA]">
             <span>
-              Attendee: <strong className="text-slate-700">{holderName}</strong>
+              Attendee: <strong className="text-white">{holderName}</strong>
             </span>
-            <span className="rounded-full bg-emerald-100 px-2.5 py-0.5 font-semibold capitalize text-emerald-800">
+            <span className="rounded-md border border-black bg-[#A3E635] px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase text-[#09090B]">
               {booking.status}
             </span>
           </div>
 
-          <div className="flex gap-2 print:hidden">
+          <div className="flex gap-2.5 print:hidden">
             <button
               type="button"
               onClick={() => window.print()}
-              className="inline-flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
+              className="neo-btn-primary flex-1 px-4 py-2 text-sm"
             >
               <Printer className="h-4 w-4" />
               Print / Save PDF
@@ -143,13 +159,13 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
             <button
               type="button"
               onClick={onClose}
-              className="rounded-xl border border-slate-300 bg-white px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-50"
+              className="neo-btn-secondary px-4 py-2 text-sm"
             >
               Close
             </button>
           </div>
         </div>
-      </div>
-    </div>
+      </motion.div>
+    </motion.div>
   );
 }

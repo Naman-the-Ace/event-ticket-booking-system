@@ -13,24 +13,27 @@ export function Navbar() {
   };
 
   const linkClass = ({ isActive }: { isActive: boolean }) =>
-    `inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition ${
+    `inline-flex items-center gap-1.5 rounded-xl border-2 px-3.5 py-2 text-sm font-semibold transition-all duration-150 ${
       isActive
-        ? "bg-indigo-600 text-white shadow-sm"
-        : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+        ? "border-black bg-[#A3E635] text-[#09090B] shadow-neo"
+        : "border-transparent text-[#A1A1AA] hover:border-[#2A2A3C] hover:bg-[#1C1C29] hover:text-white"
     }`;
 
   return (
-    <header className="sticky top-0 z-30 border-b border-slate-200 bg-white/90 backdrop-blur">
-      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-6">
-        <div className="flex items-center gap-6">
-          <NavLink to="/" className="flex items-center gap-2 text-lg font-bold text-slate-900">
-            <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-indigo-600 text-white shadow-sm">
+    <header className="sticky top-0 z-30 px-4 pt-3 sm:px-6 print:hidden">
+      <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3 rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]/95 px-4 py-3 shadow-neo backdrop-blur">
+        <div className="flex flex-wrap items-center gap-5">
+          <NavLink
+            to="/"
+            className="flex items-center gap-2.5 font-display text-lg font-bold tracking-tight text-white"
+          >
+            <span className="flex h-9 w-9 items-center justify-center rounded-xl border-2 border-black bg-[#A3E635] text-[#09090B] shadow-neo">
               <Ticket className="h-5 w-5" />
             </span>
             <span>EventHub</span>
           </NavLink>
 
-          <nav className="flex items-center gap-1.5">
+          <nav className="flex flex-wrap items-center gap-1.5">
             <NavLink to="/" end className={linkClass}>
               <Calendar className="h-4 w-4" />
               <span>Upcoming Events</span>
@@ -50,13 +53,13 @@ export function Navbar() {
 
         <div className="flex items-center gap-3">
           {user && (
-            <div className="hidden items-center gap-2 rounded-full border border-slate-200 bg-slate-50 px-3 py-1 text-xs sm:flex">
-              <span className="font-medium text-slate-800">{user.name}</span>
+            <div className="hidden items-center gap-2 rounded-xl border-2 border-[#2A2A3C] bg-[#0B0B10] px-3 py-1.5 text-xs sm:flex">
+              <span className="font-semibold text-[#F4F4F5]">{user.name}</span>
               <span
-                className={`rounded-full px-2 py-0.5 font-semibold uppercase ${
+                className={`rounded-md border border-black px-2 py-0.5 font-mono text-[11px] font-bold uppercase ${
                   user.role === "admin"
-                    ? "bg-amber-100 text-amber-800"
-                    : "bg-indigo-100 text-indigo-700"
+                    ? "bg-[#A855F7] text-white"
+                    : "bg-[#A3E635] text-[#09090B]"
                 }`}
               >
                 {user.role}
@@ -66,7 +69,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 bg-white px-3 py-2 text-sm font-medium text-slate-700 transition hover:bg-slate-50"
+            className="neo-btn-secondary px-3.5 py-2 text-sm"
           >
             <LogOut className="h-4 w-4" />
             <span>Sign out</span>
@@ -76,4 +79,3 @@ export function Navbar() {
     </header>
   );
 }
-

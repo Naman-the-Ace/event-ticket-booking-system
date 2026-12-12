@@ -1,39 +1,45 @@
-import { CalendarClock, MapPin, Tag, Users } from "lucide-react";
+import { motion } from "framer-motion";
+import { CalendarClock, MapPin, Minus, Plus, Tag, Users } from "lucide-react";
 import { useState } from "react";
 
 import type { EventItem } from "../types/api";
 
 interface EventCardProps {
   event: EventItem;
+  index?: number;
   onBook: (eventId: number, tickets: number) => Promise<void>;
 }
 
 const CATEGORY_STYLES: Record<string, string> = {
-  concert: "bg-fuchsia-100 text-fuchsia-800 border-fuchsia-200",
-  conference: "bg-sky-100 text-sky-800 border-sky-200",
-  sports: "bg-emerald-100 text-emerald-800 border-emerald-200",
-  theatre: "bg-amber-100 text-amber-800 border-amber-200",
+  concert: "border-[#C084FC] bg-[#A855F7]/20 text-[#E9D5FF]",
+  conference: "border-[#38BDF8] bg-[#0284C7]/20 text-[#BAE6FD]",
+  sports: "border-[#A3E635] bg-[#A3E635]/20 text-[#D9F99D]",
+  theatre: "border-[#FBBF24] bg-[#F59E0B]/20 text-[#FDE68A]",
 };
 
-export function EventCard({ event, onBook }: EventCardProps) {
+export function EventCard({ event, index = 0, onBook }: EventCardProps) {
   const [isBookingOpen, setIsBookingOpen] = useState(false);
   const [tickets, setTickets] = useState("1");
   const [submitting, setSubmitting] = useState(false);
 
   const isStarted = new Date(event.starts_at).getTime() <= Date.now();
   const isSoldOut = event.seats_available <= 0;
-  const isLowStock = !isStarted && event.seats_available > 0 && event.seats_available <= 10;
+  const isLowStock = !isStarted && event.seats_available > 0 && event.seats_available <= 5;
   const isDisabled = isStarted || isSoldOut;
 
   const badgeStyle =
-    CATEGORY_STYLES[event.category.toLowerCase()] ?? "bg-slate-100 text-slate-700 border-slate-200";
+    CATEGORY_STYLES[event.category.toLowerCase()] ??
+    "border-[#2A2A3C] bg-[#1C1C29] text-[#A1A1AA]";
 
   const formattedDate = new Date(event.starts_at).toLocaleString(undefined, {
     dateStyle: "medium",
     timeStyle: "short",
   });
 
-  const parsedTickets = Math.max(1, Number.parseInt(tickets || "1", 10) || 1);
+  const parsedTickets = Math.max(
+    1,
+    Math.min(event.seats_available || 1, Number.parseInt(tickets || "1", 10) || 1)
+  );
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -48,36 +54,47 @@ export function EventCard({ event, onBook }: EventCardProps) {
   };
 
   return (
-    <article className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-sm transition hover:shadow-md">
+    <motion.article
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2, delay: Math.min(index * 0.04, 0.24) }}
+      className="neo-card-interactive flex flex-col justify-between overflow-hidden p-5"
+    >
       <div>
         <div className="mb-3 flex items-center justify-between gap-2">
           <span
-            className={`inline-flex items-center gap-1 rounded-full border px-2.5 py-0.5 text-xs font-semibold capitalize ${badgeStyle}`}
+            className={`inline-flex items-center gap-1 rounded-lg border px-2.5 py-0.5 font-mono text-[11px] font-bold uppercase tracking-wide ${badgeStyle}`}
           >
             <Tag className="h-3 w-3" />
             {event.category}
           </span>
-          <span className="font-mono text-xs font-medium text-slate-500">{event.event_code}</span>
+          <span className="rounded-md border border-[#2A2A3C] bg-[#0B0B10] px-2 py-0.5 font-mono text-[11px] font-bold text-[#A1A1AA]">
+            {event.event_code}
+          </span>
         </div>
 
-        <h3 className="text-lg font-bold text-slate-900">{event.name}</h3>
+        <h3 className="font-display text-xl font-bold leading-snug text-white">{event.name}</h3>
 
-        <div className="mt-3 space-y-1.5 text-sm text-slate-600">
+        <div className="mt-3.5 space-y-2 text-sm text-[#A1A1AA]">
           <p className="flex items-center gap-2">
-            <MapPin className="h-4 w-4 shrink-0 text-slate-400" />
+            <MapPin className="h-4 w-4 shrink-0 text-[#C084FC]" />
             <span>{event.venue}</span>
           </p>
           <p className="flex items-center gap-2">
-            <CalendarClock className="h-4 w-4 shrink-0 text-slate-400" />
+            <CalendarClock className="h-4 w-4 shrink-0 text-[#A3E635]" />
             <span>{formattedDate}</span>
           </p>
-          <p className="flex items-center gap-2">
-            <Users className="h-4 w-4 shrink-0 text-slate-400" />
-            <span className={isSoldOut ? "font-semibold text-rose-600" : ""}>
+          <p className="flex flex-wrap items-center gap-2">
+            <Users className="h-4 w-4 shrink-0 text-[#71717A]" />
+            <span
+              className={`font-mono text-xs font-bold ${
+                isSoldOut ? "text-[#FB7185]" : "text-[#E4E4E7]"
+              }`}
+            >
               {isSoldOut ? "Sold out" : `${event.seats_available} seats available`}
             </span>
             {isLowStock && (
-              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+              <span className="animate-pulse rounded-md border border-black bg-[#FBBF24] px-2 py-0.5 font-mono text-[11px] font-bold text-[#09090B]">
                 Only {event.seats_available} left!
               </span>
             )}
@@ -85,11 +102,20 @@ export function EventCard({ event, onBook }: EventCardProps) {
         </div>
       </div>
 
-      <div className="mt-5 border-t border-slate-100 pt-4">
+      <div>
+        <div className="relative -mx-5 my-4 border-t-2 border-dashed border-[#2A2A3C]">
+          <span className="absolute -left-3 -top-3 h-6 w-6 rounded-full border-2 border-[#2A2A3C] bg-[#0B0B10]" />
+          <span className="absolute -right-3 -top-3 h-6 w-6 rounded-full border-2 border-[#2A2A3C] bg-[#0B0B10]" />
+        </div>
+
         <div className="flex items-center justify-between gap-3">
           <div>
-            <p className="text-xs uppercase tracking-wide text-slate-400">Ticket Price</p>
-            <p className="text-xl font-bold text-slate-900">${event.ticket_price.toFixed(2)}</p>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-widest text-[#71717A]">
+              Ticket Price
+            </p>
+            <p className="font-mono text-2xl font-bold text-[#A3E635]">
+              ${event.ticket_price.toFixed(2)}
+            </p>
           </div>
 
           {!isBookingOpen && (
@@ -97,7 +123,7 @@ export function EventCard({ event, onBook }: EventCardProps) {
               type="button"
               disabled={isDisabled}
               onClick={() => setIsBookingOpen(true)}
-              className="rounded-xl bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-700 disabled:cursor-not-allowed disabled:bg-slate-200 disabled:text-slate-500"
+              className="neo-btn-primary px-5 py-2 text-sm disabled:border-[#2A2A3C] disabled:bg-[#1C1C29] disabled:text-[#71717A] disabled:shadow-none"
             >
               Book
             </button>
@@ -105,32 +131,59 @@ export function EventCard({ event, onBook }: EventCardProps) {
         </div>
 
         {isStarted && (
-          <p className="mt-2 text-xs font-medium text-amber-700">
-            This event has already started.
+          <p className="mt-2.5 font-mono text-xs font-bold text-[#FBBF24]">
+            Event Started — Booking Closed
           </p>
         )}
 
         {isBookingOpen && !isDisabled && (
-          <form onSubmit={handleConfirm} className="mt-4 space-y-3 rounded-xl bg-slate-50 p-3">
-            <div className="flex items-center justify-between gap-3">
-              <label htmlFor={`tickets-${event.id}`} className="text-xs font-semibold text-slate-700">
+          <form
+            onSubmit={handleConfirm}
+            className="mt-4 space-y-3 rounded-xl border-2 border-[#2A2A3C] bg-[#0B0B10] p-3.5"
+          >
+            <div className="flex items-center justify-between gap-2">
+              <label
+                htmlFor={`tickets-${event.id}`}
+                className="font-mono text-xs font-bold uppercase text-[#A1A1AA]"
+              >
                 Tickets
               </label>
-              <input
-                id={`tickets-${event.id}`}
-                type="number"
-                min={1}
-                max={event.seats_available}
-                value={tickets}
-                onChange={(e) => setTickets(e.target.value)}
-                required
-                className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm font-medium text-slate-900 focus:border-indigo-500 focus:outline-none"
-              />
+
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  aria-label="Decrease quantity"
+                  onClick={() => setTickets(String(Math.max(1, parsedTickets - 1)))}
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] text-white hover:border-[#A3E635]"
+                >
+                  <Minus className="h-3.5 w-3.5" />
+                </button>
+                <input
+                  id={`tickets-${event.id}`}
+                  type="number"
+                  min={1}
+                  max={event.seats_available}
+                  value={tickets}
+                  onChange={(e) => setTickets(e.target.value)}
+                  required
+                  className="w-16 rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] px-2 py-1 text-center font-mono text-sm font-bold text-white focus:border-[#A3E635] focus:outline-none"
+                />
+                <button
+                  type="button"
+                  aria-label="Increase quantity"
+                  onClick={() =>
+                    setTickets(String(Math.min(event.seats_available, parsedTickets + 1)))
+                  }
+                  className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] text-white hover:border-[#A3E635]"
+                >
+                  <Plus className="h-3.5 w-3.5" />
+                </button>
+              </div>
             </div>
 
-            <div className="flex items-center justify-between text-xs text-slate-600">
-              <span>Total</span>
-              <span className="font-bold text-slate-900">
+            <div className="flex items-center justify-between border-t border-dashed border-[#2A2A3C] pt-2 text-xs">
+              <span className="font-mono uppercase text-[#A1A1AA]">Total</span>
+              <span className="font-mono text-base font-bold text-[#A3E635]">
                 ${(event.ticket_price * parsedTickets).toFixed(2)}
               </span>
             </div>
@@ -139,14 +192,14 @@ export function EventCard({ event, onBook }: EventCardProps) {
               <button
                 type="submit"
                 disabled={submitting}
-                className="flex-1 rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white transition hover:bg-indigo-700 disabled:opacity-60"
+                className="neo-btn-primary flex-1 px-3 py-2 text-xs"
               >
                 {submitting ? "Booking..." : "Confirm Booking"}
               </button>
               <button
                 type="button"
                 onClick={() => setIsBookingOpen(false)}
-                className="rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-100"
+                className="neo-btn-secondary px-3 py-2 text-xs"
               >
                 Close
               </button>
@@ -154,7 +207,6 @@ export function EventCard({ event, onBook }: EventCardProps) {
           </form>
         )}
       </div>
-    </article>
+    </motion.article>
   );
 }
-
