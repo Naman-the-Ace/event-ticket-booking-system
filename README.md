@@ -9,13 +9,13 @@ EventHub is a full-stack Event Ticket Booking System built with strict **Test-Dr
 - **JWT Authentication & Role-Based Access Control (RBAC)**
   - User registration (`POST /api/auth/register`) and login (`POST /api/auth/login`) using `bcrypt` password hashing and HS256 `PyJWT` tokens.
   - Client registration always creates standard `user` accounts; administrative operations require the `admin` role.
-- **Event Management & Search (Protected)**
-  - Admin-only creation (`POST /api/events`), updates (`PUT /api/events/:id`), deletion (`DELETE /api/events/:id`), and seat additions (`POST /api/events/:id/add-seats`).
+- **Event Management, Sorting & Search (Protected)**
+  - Admin-only creation (`POST /api/events`), updates (`PUT /api/events/:id`), deletion (`DELETE /api/events/:id`), seat additions (`POST /api/events/:id/add-seats`), and revenue/occupancy analytics (`GET /api/admin/analytics`).
   - Case-insensitive unique `event_code` enforcement (`409 Conflict` on duplicates).
-  - Upcoming events listing (`GET /api/events`) ordered chronologically by start time.
-  - Multi-criteria search (`GET /api/events/search`) by event `name`, `venue`, `category`, `date_from`/`date_to`, and `min_price`/`max_price` (mounted before `GET /api/events/:id` to avoid path collision).
-- **Concurrency-Safe Ticket Booking & Cancellation**
+  - Upcoming events listing (`GET /api/events`) and multi-criteria search (`GET /api/events/search`) by event `name`, `venue`, `category`, `date_from`/`date_to`, `min_price`/`max_price`, `available_only`, and `sort_by` (`soonest`, `price_asc`, `price_desc`, `seats_desc`), mounted before `GET /api/events/:id` to avoid path collision.
+- **Concurrency-Safe Ticket Booking, Digital Pass & Cancellation**
   - Strict whole-number ticket count (`>= 1`), rejecting floats, booleans, zero, negative counts, and sold-out/insufficient inventory without mutating `seats_available`.
+  - Digital Event Pass modal (`EH-00001` reference, SVG QR matrix, and print/PDF view) for confirmed bookings, low-stock urgency badges (`<= 10` seats), and automatic seat refresh on `409` booking conflicts.
   - Past-event guard preventing bookings or cancellations once `starts_at <= now` (verified deterministically via an injectable `Clock`).
   - Price snapshotting (`total_price = ticket_price * tickets` at booking time) so future ticket price edits never alter historical booking totals.
   - **Atomic SQL updates** inside transactions (`UPDATE events SET seats_available = seats_available - :tickets WHERE id = :id AND seats_available >= :tickets` and `UPDATE bookings SET status = 'cancelled' WHERE id = :id AND status = 'confirmed'`) prevent overselling and double-refunds under concurrent requests.
@@ -97,6 +97,7 @@ uvicorn app.main:app --reload --port 8000
 - API Base URL: `http://localhost:8000`
 - Interactive OpenAPI Docs: `http://localhost:8000/docs`
 - Default Seeded Admin Credentials (from `.env.example`): `admin@eventhub.demo` / `Admin@123`
+- Default Seeded Demo Attendee Credentials (from `.env.example`): `user@eventhub.demo` / `User@123`
 
 ### 2. Frontend Setup (`frontend/`)
 
@@ -131,6 +132,7 @@ npm run dev
 | `POST` | `/api/events/{event_id}/add-seats` | Admin only | Add `{"seats": N}` to available inventory |
 | `GET` | `/api/bookings/me` | Authenticated | List logged-in user's bookings |
 | `POST` | `/api/bookings/{booking_id}/cancel` | Owner only | Cancel confirmed booking before start & refund seats |
+| `GET` | `/api/admin/analytics` | Admin only | Aggregate confirmed revenue, tickets sold, and occupancy rate |
 
 ---
 
@@ -159,36 +161,39 @@ npm run dev
 All checks passed!
 
 > pytest --cov=app --cov-report=term-missing
-31 passed in 43.95s
+35 passed in 31.49s
 
-TOTAL statements: 749 | Missed: 37 | Coverage: 95%
+TOTAL statements: 854 | Missed: 37 | Coverage: 96%
 ```
 
 Test coverage highlights:
+- `tests/api/test_admin_analytics.py` — Admin RBAC, confirmed revenue aggregation preserving historical price snapshots, cancelled booking exclusion, and occupancy percentages (`2 passed`).
 - `tests/api/test_auth.py` — Registration, duplicate email `409`, role escalation prevention, login errors, expired/invalid JWT checks (`5 passed`).
-- `tests/api/test_events.py` — Auth guards, admin RBAC, unique `event_code` conflicts on create/update, strict integer validation (`StrictInt`) on `seats_available`, upcoming filtering, `/search` route precedence & multi-filter queries, CRUD lifecycle (`6 passed`).
+- `tests/api/test_events.py` — Auth guards, admin RBAC, unique `event_code` conflicts on create/update, strict integer validation (`StrictInt`) on `seats_available`, upcoming filtering, `/search` route precedence, multi-filter queries, `available_only`, `sort_by`, and CRUD lifecycle (`7 passed`).
 - `tests/api/test_bookings.py` — Price snapshotting, invalid ticket/seat counts (`0`, `-2`, `1.5`, `true`, `"2"`), insufficient seats `409`, past-event rejection via `TestClock`, admin-only `add-seats`, owner-only cancellation & double-cancel prevention, and multi-threaded SQLite concurrency tests preventing overselling and double refunds (`7 passed`).
-- `tests/api/test_cors_and_lifespan.py`, `tests/api/test_error_contract.py`, `tests/api/test_health.py` — CORS headers, startup seeding lifespan, uniform JSON error envelope, and health endpoint (`4 passed`).
-- `tests/unit/` — `ensure_utc()` & `SystemClock`, bcrypt/JWT helpers, SQLite `PRAGMA foreign_keys=ON` & `WAL`, and idempotent seeders (`9 passed`).
+- `tests/api/test_cors_and_lifespan.py`, `tests/api/test_error_contract.py`, `tests/api/test_health.py` — CORS headers, startup seeding lifespan (admin + demo user + events), uniform JSON error envelope, and health endpoint (`4 passed`).
+- `tests/unit/` — `ensure_utc()` & `SystemClock`, bcrypt/JWT helpers, SQLite `PRAGMA foreign_keys=ON` & `WAL`, and idempotent seeders (`10 passed`).
 
 ### Frontend (`vitest` & `vite build`)
 
 ```text
 > npx vitest run
-Test Files  5 passed (5)
-     Tests  6 passed (6)
+Test Files  7 passed (7)
+     Tests  13 passed (13)
 
 > npm run build (tsc -b && vite build)
-✓ 1650 modules transformed.
-✓ built in 28.33s
+✓ 1651 modules transformed.
+✓ built in 9.14s
 ```
 
 Component suites covered:
 - `client.test.ts` — `normalizeApiBaseUrl()` stripping trailing slashes and accidental `/api` suffixes.
-- `LoginPage.test.tsx` — Form submission & uniform API error alert rendering.
-- `DashboardPage.test.tsx` — Upcoming events rendering, sold-out/started button disabling, inline ticket booking, and search filter queries.
-- `MyBookingsPage.test.tsx` — Booking list display and cancellation flow.
-- `AdminPage.test.tsx` — Event creation form and `+ Add Seats` workflow.
+- `AppRouting.test.tsx` — `ProtectedRoute` redirect to `/login` and `AdminRoute` non-admin guard.
+- `LoginPage.test.tsx` — Form submission, uniform API error alert rendering, and one-click demo user login fill.
+- `RegisterPage.test.tsx` — Registration submission and duplicate email error display.
+- `DashboardPage.test.tsx` — Upcoming events rendering, sold-out/started button disabling, low-stock badges, `available_only` + `sort_by` search, inline ticket booking, and `409` inventory refresh.
+- `MyBookingsPage.test.tsx` — Booking list display, cancellation flow, and Digital Event Pass modal (`EH-00011`).
+- `AdminPage.test.tsx` — KPI analytics display, event creation/edit/delete flows, and `+ Add Seats` workflow.
 
 ---
 
