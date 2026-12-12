@@ -109,7 +109,7 @@ describe("AdminPage", () => {
 
     await user.type(screen.getByLabelText(/event code/i), "EVT-600");
     await user.type(screen.getByLabelText(/event name/i), "New Tech Expo");
-    await user.type(screen.getByLabelText(/venue/i), "Expo Center");
+    await user.type(screen.getByLabelText(/^venue$/i), "Expo Center");
     await user.type(screen.getByLabelText(/ticket price/i), "120");
     await user.type(screen.getByLabelText(/seats available/i), "50");
     await user.click(screen.getByRole("button", { name: /create event/i }));

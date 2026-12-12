@@ -1,7 +1,7 @@
 import { render, screen, waitFor } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { authApi } from "../api/endpoints";
 import { AuthProvider } from "../context/AuthContext";
@@ -26,6 +26,11 @@ vi.mock("../api/endpoints", () => ({
 }));
 
 describe("LoginPage", () => {
+  beforeEach(() => {
+    localStorage.clear();
+    vi.clearAllMocks();
+  });
+
   it("submits credentials and shows API error message on failure", async () => {
     const user = userEvent.setup();
     vi.mocked(authApi.login).mockRejectedValueOnce({
@@ -63,17 +68,19 @@ describe("LoginPage", () => {
 
   it("provides one-click demo attendee login fill", async () => {
     const user = userEvent.setup();
+    const demoUser = {
+      id: 2,
+      name: "Demo Attendee",
+      email: "user@eventhub.demo",
+      role: "user" as const,
+      created_at: new Date().toISOString(),
+    };
     vi.mocked(authApi.login).mockResolvedValueOnce({
       access_token: "demo-token",
       token_type: "bearer",
-      user: {
-        id: 2,
-        name: "Demo Attendee",
-        email: "user@eventhub.demo",
-        role: "user",
-        created_at: new Date().toISOString(),
-      },
+      user: demoUser,
     });
+    vi.mocked(authApi.me).mockResolvedValueOnce(demoUser);
 
     render(
       <MemoryRouter>
