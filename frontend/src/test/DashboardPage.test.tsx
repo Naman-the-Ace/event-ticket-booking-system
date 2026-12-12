@@ -37,7 +37,7 @@ const sampleEvents: EventItem[] = [
     venue: "Echo Arena",
     category: "concert",
     starts_at: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
-    ticket_price: 50,
+    ticket_price: "50.00",
     seats_available: 12,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -49,7 +49,7 @@ const sampleEvents: EventItem[] = [
     venue: "National Stadium",
     category: "sports",
     starts_at: new Date(Date.now() + 96 * 3600 * 1000).toISOString(),
-    ticket_price: 90,
+    ticket_price: "90.00",
     seats_available: 0,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -61,7 +61,7 @@ const sampleEvents: EventItem[] = [
     venue: "Old Hall",
     category: "conference",
     starts_at: new Date(Date.now() - 3600 * 1000).toISOString(),
-    ticket_price: 30,
+    ticket_price: "30.00",
     seats_available: 15,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString(),
@@ -108,7 +108,8 @@ describe("DashboardPage", () => {
       user_id: 2,
       event_id: 1,
       tickets: 2,
-      total_price: 100,
+      unit_price: "50.00",
+      total_price: "100.00",
       booked_at: new Date().toISOString(),
       status: "confirmed",
       cancelled_at: null,
@@ -201,6 +202,24 @@ describe("DashboardPage", () => {
     await waitFor(() => {
       expect(eventsApi.list).toHaveBeenCalledTimes(2);
     });
+  });
+
+  it("rejects ticket counts above available seats instead of silently clamping", async () => {
+    const user = userEvent.setup();
+    renderDashboard();
+
+    expect(await screen.findByText("Midnight Synthwave")).toBeInTheDocument();
+
+    await user.click(screen.getAllByRole("button", { name: /^book$/i })[0]);
+    const qtyInput = screen.getByLabelText(/tickets/i);
+    await user.clear(qtyInput);
+    await user.type(qtyInput, "50");
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/only 12 seat\(s\) available/i);
+    expect(screen.getByRole("button", { name: /confirm booking/i })).toBeDisabled();
+
+    await user.click(screen.getByRole("button", { name: /confirm booking/i }));
+    expect(bookingsApi.book).not.toHaveBeenCalled();
   });
 });
 

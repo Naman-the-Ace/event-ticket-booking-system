@@ -35,7 +35,7 @@ const existingEvent: EventItem = {
   venue: "Town Hall",
   category: "theatre",
   starts_at: new Date(Date.now() + 72 * 3600 * 1000).toISOString(),
-  ticket_price: 75,
+  ticket_price: "75.00",
   seats_available: 40,
   created_at: new Date().toISOString(),
   updated_at: new Date().toISOString(),
@@ -49,7 +49,7 @@ describe("AdminPage", () => {
       total_events: 1,
       upcoming_events: 1,
       total_tickets_sold: 10,
-      total_revenue: 750,
+      total_revenue: "750.00",
       cancelled_bookings: 1,
       events: [
         {
@@ -60,7 +60,7 @@ describe("AdminPage", () => {
           starts_at: existingEvent.starts_at,
           seats_available: 40,
           tickets_sold: 10,
-          revenue: 750,
+          revenue: "750.00",
           occupancy_rate: 20.0,
         },
       ],
@@ -137,6 +137,7 @@ describe("AdminPage", () => {
 
   it("renders analytics KPIs and supports editing and deleting an event", async () => {
     const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(true);
     vi.mocked(eventsApi.update).mockResolvedValueOnce({
       ...existingEvent,
       name: "Updated Gala",
@@ -183,11 +184,53 @@ describe("AdminPage", () => {
         expect.objectContaining({ name: "Updated Gala" })
       );
     });
+    // Updates must never carry seats_available (inventory changes go via add-seats)
+    const updatePayload = vi.mocked(eventsApi.update).mock.calls[0][1];
+    expect(updatePayload).not.toHaveProperty("seats_available");
 
     await user.click(screen.getByRole("button", { name: /^delete$/i }));
+    expect(confirmSpy).toHaveBeenCalled();
     await waitFor(() => {
       expect(eventsApi.remove).toHaveBeenCalledWith(5);
     });
+    confirmSpy.mockRestore();
+  });
+
+  it("does not delete an event when the confirmation dialog is declined", async () => {
+    const user = userEvent.setup();
+    const confirmSpy = vi.spyOn(window, "confirm").mockReturnValue(false);
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider
+          value={{
+            user: {
+              id: 1,
+              name: "Admin",
+              email: "admin@eventhub.demo",
+              role: "admin",
+              created_at: new Date().toISOString(),
+            },
+            token: "admin-token",
+            loading: false,
+            isAuthenticated: true,
+            isAdmin: true,
+            login: vi.fn(),
+            register: vi.fn(),
+            logout: vi.fn(),
+          }}
+        >
+          <AdminPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findByText("Existing Gala")).toBeInTheDocument();
+    await user.click(screen.getByRole("button", { name: /^delete$/i }));
+
+    expect(confirmSpy).toHaveBeenCalled();
+    expect(eventsApi.remove).not.toHaveBeenCalled();
+    confirmSpy.mockRestore();
   });
 });
 
