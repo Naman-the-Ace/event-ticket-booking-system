@@ -1,7 +1,7 @@
 from datetime import UTC, datetime
 from decimal import Decimal
 
-from sqlalchemy import CheckConstraint, DateTime, Integer, Numeric, String
+from sqlalchemy import CheckConstraint, DateTime, Index, Integer, Numeric, String, column, func
 from sqlalchemy.orm import Mapped, mapped_column
 
 from app.db.base import Base
@@ -14,6 +14,7 @@ class Event(Base):
     __table_args__ = (
         CheckConstraint("seats_available >= 0", name="ck_events_seats_non_negative"),
         CheckConstraint("ticket_price >= 0", name="ck_events_price_non_negative"),
+        Index("uq_events_event_code_ci", func.lower(column("event_code")), unique=True),
     )
 
     id: Mapped[int] = mapped_column(Integer, primary_key=True, autoincrement=True)

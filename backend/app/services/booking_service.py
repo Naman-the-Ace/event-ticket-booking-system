@@ -40,11 +40,13 @@ class BookingService:
                 message="Cannot book tickets for an event that has already started or passed",
             )
 
-        total_price = (Decimal(str(event.ticket_price)) * payload.tickets).quantize(Decimal("0.01"))
+        unit_price = Decimal(event.ticket_price).quantize(Decimal("0.01"))
+        total_price = (unit_price * payload.tickets).quantize(Decimal("0.01"))
         booking = self._booking_repo.create_booking_atomic(
             user_id=user_id,
             event_id=event_id,
             tickets=payload.tickets,
+            unit_price=unit_price,
             total_price=total_price,
             now=now,
         )

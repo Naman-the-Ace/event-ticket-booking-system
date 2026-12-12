@@ -33,7 +33,7 @@ def get_event_service(
     clock: Clock = Depends(get_clock),
 ) -> EventService:
     """Build an EventService wired to request dependencies."""
-    return EventService(EventRepository(db), clock)
+    return EventService(EventRepository(db), clock, BookingRepository(db))
 
 
 def get_booking_service(

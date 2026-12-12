@@ -1,3 +1,5 @@
+from decimal import Decimal
+
 from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies import get_current_user, get_event_service, require_admin
@@ -33,8 +35,8 @@ def search_events(
     q: str | None = Query(default=None),
     date_from: str | None = Query(default=None),
     date_to: str | None = Query(default=None),
-    min_price: float | None = Query(default=None, ge=0),
-    max_price: float | None = Query(default=None, ge=0),
+    min_price: Decimal | None = Query(default=None, ge=0),
+    max_price: Decimal | None = Query(default=None, ge=0),
     include_past: bool = Query(default=False),
     available_only: bool = Query(default=False),
     sort_by: SortOption = Query(default="soonest"),

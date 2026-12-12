@@ -1,7 +1,7 @@
 from datetime import datetime
 from decimal import Decimal
 
-from sqlalchemy import select, update
+from sqlalchemy import func, select, update
 from sqlalchemy.orm import Session, joinedload
 
 from app.models.booking import Booking
@@ -31,12 +31,19 @@ class BookingRepository:
         )
         return list(self._session.scalars(stmt).all())
 
+    def count_confirmed_by_event(self, event_id: int) -> int:
+        stmt = select(func.count(Booking.id)).where(
+            Booking.event_id == event_id, Booking.status == "confirmed"
+        )
+        return int(self._session.scalar(stmt) or 0)
+
     def create_booking_atomic(
         self,
         *,
         user_id: int,
         event_id: int,
         tickets: int,
+        unit_price: Decimal,
         total_price: Decimal,
         now: datetime,
     ) -> Booking | None:
@@ -55,6 +62,7 @@ class BookingRepository:
             user_id=user_id,
             event_id=event_id,
             tickets=tickets,
+            unit_price=unit_price,
             total_price=total_price,
             booked_at=now,
             status="confirmed",

@@ -1,8 +1,10 @@
 from datetime import datetime
+from decimal import Decimal
 
-from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_validator
+from pydantic import BaseModel, ConfigDict, Field, StrictInt, field_serializer, field_validator
 
 from app.core.clock import ensure_utc
+from app.schemas.event import serialize_money
 
 
 class BookEventRequest(BaseModel):
@@ -28,12 +30,16 @@ class BookingEventSummary(BaseModel):
     venue: str
     category: str
     starts_at: datetime
-    ticket_price: float
+    ticket_price: Decimal
 
     @field_validator("starts_at")
     @classmethod
     def _ensure_utc_starts_at(cls, value: datetime) -> datetime:
         return ensure_utc(value)
+
+    @field_serializer("ticket_price")
+    def _serialize_ticket_price(self, value: Decimal) -> str:
+        return serialize_money(value)
 
 
 class BookingResponse(BaseModel):
@@ -45,7 +51,8 @@ class BookingResponse(BaseModel):
     user_id: int
     event_id: int
     tickets: int
-    total_price: float
+    unit_price: Decimal
+    total_price: Decimal
     booked_at: datetime
     status: str
     cancelled_at: datetime | None
@@ -61,3 +68,6 @@ class BookingResponse(BaseModel):
     def _ensure_utc_cancelled_at(cls, value: datetime | None) -> datetime | None:
         return ensure_utc(value) if value is not None else None
 
+    @field_serializer("unit_price", "total_price")
+    def _serialize_money_fields(self, value: Decimal) -> str:
+        return serialize_money(value)

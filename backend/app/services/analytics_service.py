@@ -42,7 +42,7 @@ class AnalyticsService:
                     starts_at=starts_utc,
                     seats_available=row.seats_available,
                     tickets_sold=row.tickets_sold,
-                    revenue=float(row.revenue.quantize(Decimal("0.01"))),
+                    revenue=row.revenue.quantize(Decimal("0.01")),
                     occupancy_rate=occupancy_rate,
                 )
             )
@@ -55,7 +55,7 @@ class AnalyticsService:
             total_events=len(rows),
             upcoming_events=upcoming_events,
             total_tickets_sold=total_tickets_sold,
-            total_revenue=float(total_revenue.quantize(Decimal("0.01"))),
+            total_revenue=total_revenue.quantize(Decimal("0.01")),
             cancelled_bookings=cancelled_count,
             events=event_items,
         )

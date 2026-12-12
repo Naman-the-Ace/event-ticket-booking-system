@@ -134,16 +134,16 @@ class EventRepository:
         category: str,
         starts_at: datetime,
         ticket_price: Decimal,
-        seats_available: int,
         now: datetime,
     ) -> Event:
+        # seats_available is deliberately not touched here: overwriting it would
+        # clobber seats decremented by bookings made since the row was loaded.
         event.event_code = event_code
         event.name = name
         event.venue = venue
         event.category = category
         event.starts_at = starts_at
         event.ticket_price = ticket_price
-        event.seats_available = seats_available
         event.updated_at = now
         self._session.commit()
         self._session.refresh(event)
@@ -152,4 +152,7 @@ class EventRepository:
     def delete(self, event: Event) -> None:
         self._session.delete(event)
         self._session.commit()
+
+    def rollback(self) -> None:
+        self._session.rollback()
 
