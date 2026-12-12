@@ -7,9 +7,11 @@ from app.core.config import Settings, get_settings
 from app.core.exceptions import AppError
 from app.db.session import get_db
 from app.models.user import User
+from app.repositories.analytics_repository import AnalyticsRepository
 from app.repositories.booking_repository import BookingRepository
 from app.repositories.event_repository import EventRepository
 from app.repositories.user_repository import UserRepository
+from app.services.analytics_service import AnalyticsService
 from app.services.auth_service import AuthService
 from app.services.booking_service import BookingService
 from app.services.event_service import EventService
@@ -40,6 +42,14 @@ def get_booking_service(
 ) -> BookingService:
     """Build a BookingService wired to request dependencies."""
     return BookingService(BookingRepository(db), EventRepository(db), clock)
+
+
+def get_analytics_service(
+    db: Session = Depends(get_db),
+    clock: Clock = Depends(get_clock),
+) -> AnalyticsService:
+    """Build an AnalyticsService wired to request dependencies."""
+    return AnalyticsService(AnalyticsRepository(db), clock)
 
 
 def get_current_user(

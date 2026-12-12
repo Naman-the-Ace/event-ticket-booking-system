@@ -6,6 +6,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from sqlalchemy.orm import Session
 
 import app.models  # noqa: F401
+from app.api.routers.admin import router as admin_router
 from app.api.routers.auth import router as auth_router
 from app.api.routers.bookings import router as bookings_router
 from app.api.routers.events import router as events_router
@@ -80,6 +81,7 @@ def create_app(
     application.include_router(auth_router)
     application.include_router(events_router)
     application.include_router(bookings_router)
+    application.include_router(admin_router)
     return application
 
 
