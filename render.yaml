@@ -17,6 +17,8 @@ services:
         value: HS256
       - key: JWT_EXPIRE_MINUTES
         value: "60"
+      # Demo account, intentionally public so anyone can try the live site (see README).
+      # For a real deployment, replace with a Render secret (sync: false) holding a strong password.
       - key: ADMIN_EMAIL
         value: admin@eventhub.demo
       - key: ADMIN_PASSWORD

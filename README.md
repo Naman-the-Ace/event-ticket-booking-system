@@ -84,11 +84,15 @@ Activate the virtual environment:
 Install dependencies and configure environment variables:
 
 ```bash
-pip install -r requirements.txt
+pip install -r requirements.txt -r requirements-dev.txt
 cp .env.example .env
 ```
 
-Start the FastAPI server (automatically initializes SQLite tables with WAL & foreign keys and seeds the default admin account plus sample upcoming events on first boot):
+Start the FastAPI server (automatically initializes SQLite tables with WAL & foreign keys and seeds the default admin account plus sample upcoming events on first boot). Note: there is no migration tooling — if you have an old local `event_booking.db` from before the `bookings.unit_price` column was added, delete the file and let it re-create:
+
+```bash
+rm -f event_booking.db event_booking.db-wal event_booking.db-shm
+```
 
 ```bash
 uvicorn app.main:app --reload --port 8000
@@ -98,6 +102,11 @@ uvicorn app.main:app --reload --port 8000
 - Interactive OpenAPI Docs: `http://localhost:8000/docs`
 - Default Seeded Admin Credentials (from `.env.example`): `admin@eventhub.demo` / `Admin@123`
 - Default Seeded Demo Attendee Credentials (from `.env.example`): `user@eventhub.demo` / `User@123`
+
+> **Demo accounts on the live deployment:** the Render deployment (`render.yaml`) intentionally keeps
+> `admin@eventhub.demo` / `Admin@123` and `user@eventhub.demo` / `User@123` as **public demo accounts**
+> so anyone can explore the admin studio and attendee flows. Do not use them for anything sensitive, and
+> set strong `ADMIN_PASSWORD` / `DEMO_USER_PASSWORD` values (via Render secrets / env vars) in any real deployment.
 
 ### 2. Frontend Setup (`frontend/`)
 
