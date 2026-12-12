@@ -3,6 +3,7 @@ import { CalendarClock, MapPin, Minus, Plus, Tag, Users } from "lucide-react";
 import { useState } from "react";
 
 import type { EventItem } from "../types/api";
+import { formatCents, formatMoney, multiplyPriceToCents } from "../utils/money";
 
 interface EventCardProps {
   event: EventItem;
@@ -36,16 +37,27 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
     timeStyle: "short",
   });
 
-  const parsedTickets = Math.max(
+  const requestedTickets = Number.parseInt(tickets, 10);
+  const ticketsError =
+    tickets.trim() === "" || Number.isNaN(requestedTickets) || requestedTickets < 1
+      ? "Enter at least 1 ticket"
+      : requestedTickets > event.seats_available
+        ? `Only ${event.seats_available} seat(s) available for this event`
+        : null;
+  const clampedTickets = Math.max(
     1,
-    Math.min(event.seats_available || 1, Number.parseInt(tickets || "1", 10) || 1)
+    Math.min(event.seats_available || 1, Number.isNaN(requestedTickets) ? 1 : requestedTickets)
   );
+  const totalCents = ticketsError
+    ? null
+    : multiplyPriceToCents(event.ticket_price, requestedTickets);
 
   const handleConfirm = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (ticketsError) return;
     setSubmitting(true);
     try {
-      await onBook(event.id, parsedTickets);
+      await onBook(event.id, requestedTickets);
       setIsBookingOpen(false);
       setTickets("1");
     } finally {
@@ -114,7 +126,7 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
               Ticket Price
             </p>
             <p className="font-mono text-2xl font-bold text-[#A3E635]">
-              ${event.ticket_price.toFixed(2)}
+              {formatMoney(event.ticket_price)}
             </p>
           </div>
 
@@ -153,7 +165,7 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
                 <button
                   type="button"
                   aria-label="Decrease quantity"
-                  onClick={() => setTickets(String(Math.max(1, parsedTickets - 1)))}
+                  onClick={() => setTickets(String(Math.max(1, clampedTickets - 1)))}
                   className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] text-white hover:border-[#A3E635]"
                 >
                   <Minus className="h-3.5 w-3.5" />
@@ -172,7 +184,7 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
                   type="button"
                   aria-label="Increase quantity"
                   onClick={() =>
-                    setTickets(String(Math.min(event.seats_available, parsedTickets + 1)))
+                    setTickets(String(Math.min(event.seats_available, clampedTickets + 1)))
                   }
                   className="flex h-8 w-8 items-center justify-center rounded-lg border-2 border-[#2A2A3C] bg-[#15151F] text-white hover:border-[#A3E635]"
                 >
@@ -184,15 +196,21 @@ export function EventCard({ event, index = 0, onBook }: EventCardProps) {
             <div className="flex items-center justify-between border-t border-dashed border-[#2A2A3C] pt-2 text-xs">
               <span className="font-mono uppercase text-[#A1A1AA]">Total</span>
               <span className="font-mono text-base font-bold text-[#A3E635]">
-                ${(event.ticket_price * parsedTickets).toFixed(2)}
+                {totalCents === null ? "—" : formatCents(totalCents)}
               </span>
             </div>
+
+            {ticketsError && (
+              <p role="alert" className="font-mono text-xs font-bold text-[#FB7185]">
+                {ticketsError}
+              </p>
+            )}
 
             <div className="flex gap-2">
               <button
                 type="submit"
-                disabled={submitting}
-                className="neo-btn-primary flex-1 px-3 py-2 text-xs"
+                disabled={submitting || ticketsError !== null}
+                className="neo-btn-primary flex-1 px-3 py-2 text-xs disabled:border-[#2A2A3C] disabled:bg-[#1C1C29] disabled:text-[#71717A] disabled:shadow-none"
               >
                 {submitting ? "Booking..." : "Confirm Booking"}
               </button>

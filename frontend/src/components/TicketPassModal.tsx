@@ -2,6 +2,7 @@ import { motion } from "framer-motion";
 import { CalendarClock, MapPin, Printer, Ticket, X } from "lucide-react";
 
 import type { BookingItem } from "../types/api";
+import { formatMoney } from "../utils/money";
 
 interface TicketPassModalProps {
   booking: BookingItem;
@@ -133,7 +134,7 @@ export function TicketPassModal({ booking, holderName, onClose }: TicketPassModa
                 Total Paid
               </p>
               <p className="mt-0.5 font-mono text-sm font-bold text-[#A3E635]">
-                ${booking.total_price.toFixed(2)}
+                {formatMoney(booking.total_price)}
               </p>
             </div>
           </div>

@@ -3,8 +3,9 @@ import type {
   AdminAnalytics,
   AuthResponse,
   BookingItem,
+  EventCreatePayload,
   EventItem,
-  EventPayload,
+  EventUpdatePayload,
   SearchFilters,
   User,
 } from "../types/api";
@@ -54,12 +55,12 @@ export const eventsApi = {
     return data;
   },
 
-  async create(payload: EventPayload): Promise<EventItem> {
+  async create(payload: EventCreatePayload): Promise<EventItem> {
     const { data } = await apiClient.post<EventItem>("/api/events", payload);
     return data;
   },
 
-  async update(eventId: number, payload: EventPayload): Promise<EventItem> {
+  async update(eventId: number, payload: EventUpdatePayload): Promise<EventItem> {
     const { data } = await apiClient.put<EventItem>(`/api/events/${eventId}`, payload);
     return data;
   },

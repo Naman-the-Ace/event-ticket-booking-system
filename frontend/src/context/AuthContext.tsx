@@ -1,7 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
 import type { ReactNode } from "react";
 
-import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY } from "../api/client";
+import { TOKEN_STORAGE_KEY, USER_STORAGE_KEY, setUnauthorizedHandler } from "../api/client";
 import { authApi } from "../api/endpoints";
 import type { AuthResponse, User } from "../types/api";
 
@@ -46,6 +46,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     setToken(null);
     setUser(null);
   }, []);
+
+  // Any 401 from the API (e.g. expired token) logs out; route guards then
+  // redirect to /login.
+  useEffect(() => {
+    setUnauthorizedHandler(() => logout());
+    return () => setUnauthorizedHandler(null);
+  }, [logout]);
 
   useEffect(() => {
     let active = true;

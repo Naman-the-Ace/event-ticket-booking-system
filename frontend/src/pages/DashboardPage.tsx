@@ -5,7 +5,9 @@ import { extractApiError } from "../api/client";
 import { bookingsApi, eventsApi } from "../api/endpoints";
 import { EventCard } from "../components/EventCard";
 import { Navbar } from "../components/Navbar";
+import { useDelayedFlag } from "../hooks/useDelayedFlag";
 import type { EventItem, EventSortOption, SearchFilters } from "../types/api";
+import { formatMoney } from "../utils/money";
 
 const INITIAL_FILTERS: SearchFilters = {
   name: "",
@@ -33,6 +35,7 @@ export function DashboardPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
+  const slowLoad = useDelayedFlag(loading);
 
   const loadUpcoming = useCallback(async () => {
     setLoading(true);
@@ -86,7 +89,7 @@ export function DashboardPage() {
     try {
       const booking = await bookingsApi.book(eventId, tickets);
       setFeedback(
-        `Booked ${booking.tickets} ticket(s) for ${booking.event.name} ($${booking.total_price.toFixed(2)}).`
+        `Booked ${booking.tickets} ticket(s) for ${booking.event.name} (${formatMoney(booking.total_price)}).`
       );
       await loadUpcoming();
     } catch (err) {
@@ -277,13 +280,24 @@ export function DashboardPage() {
         )}
 
         {loading ? (
-          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-            {[1, 2, 3].map((n) => (
-              <div
-                key={n}
-                className="h-72 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F] p-5"
-              />
-            ))}
+          <div>
+            {slowLoad && (
+              <p
+                role="status"
+                className="mb-4 rounded-xl border-2 border-[#FBBF24] bg-[#FBBF24]/15 px-4 py-3 text-sm font-semibold text-[#FDE68A]"
+              >
+                The server may be waking up from a cold start — first load on Render can take up
+                to a minute. Hang tight!
+              </p>
+            )}
+            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              {[1, 2, 3].map((n) => (
+                <div
+                  key={n}
+                  className="h-72 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F] p-5"
+                />
+              ))}
+            </div>
           </div>
         ) : events.length === 0 ? (
           <div className="rounded-2xl border-2 border-dashed border-[#2A2A3C] bg-[#15151F] p-12 text-center">

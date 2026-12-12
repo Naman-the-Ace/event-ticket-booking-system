@@ -4,7 +4,14 @@ import { useCallback, useEffect, useState } from "react";
 import { extractApiError } from "../api/client";
 import { analyticsApi, bookingsApi, eventsApi } from "../api/endpoints";
 import { Navbar } from "../components/Navbar";
-import type { AdminAnalytics, EventItem, EventPayload } from "../types/api";
+import { useDelayedFlag } from "../hooks/useDelayedFlag";
+import type {
+  AdminAnalytics,
+  EventCreatePayload,
+  EventItem,
+  EventUpdatePayload,
+} from "../types/api";
+import { formatMoney } from "../utils/money";
 
 function defaultStartsAtLocal(): string {
   const future = new Date(Date.now() + 7 * 24 * 3600 * 1000);
@@ -42,6 +49,7 @@ export function AdminPage() {
 
   const [addingSeatsId, setAddingSeatsId] = useState<number | null>(null);
   const [seatsToAdd, setSeatsToAdd] = useState("20");
+  const slowLoad = useDelayedFlag(loading);
 
   const loadDashboard = useCallback(async () => {
     setLoading(true);
@@ -80,21 +88,29 @@ export function AdminPage() {
     setFeedback(null);
     setSaving(true);
 
-    const payload: EventPayload = {
-      event_code: eventCode,
-      name,
-      venue,
-      category,
-      starts_at: new Date(startsAt).toISOString(),
-      ticket_price: Number.parseFloat(ticketPrice),
-      seats_available: Number.parseInt(seatsAvailable, 10),
-    };
-
     try {
       if (editingId !== null) {
+        // Updates never send seats_available; inventory changes go through add-seats.
+        const payload: EventUpdatePayload = {
+          event_code: eventCode,
+          name,
+          venue,
+          category,
+          starts_at: new Date(startsAt).toISOString(),
+          ticket_price: ticketPrice,
+        };
         const updated = await eventsApi.update(editingId, payload);
         setFeedback(`Updated event ${updated.event_code}.`);
       } else {
+        const payload: EventCreatePayload = {
+          event_code: eventCode,
+          name,
+          venue,
+          category,
+          starts_at: new Date(startsAt).toISOString(),
+          ticket_price: ticketPrice,
+          seats_available: Number.parseInt(seatsAvailable, 10),
+        };
         const created = await eventsApi.create(payload);
         setFeedback(`Created event ${created.event_code}.`);
       }
@@ -114,11 +130,18 @@ export function AdminPage() {
     setVenue(ev.venue);
     setCategory(ev.category);
     setStartsAt(toDatetimeLocalValue(ev.starts_at));
-    setTicketPrice(String(ev.ticket_price));
+    setTicketPrice(ev.ticket_price);
     setSeatsAvailable(String(ev.seats_available));
   };
 
   const handleDelete = async (ev: EventItem) => {
+    if (
+      !window.confirm(
+        `Delete event "${ev.event_code}" (${ev.name})? This cannot be undone. Events with confirmed bookings are rejected by the server.`
+      )
+    ) {
+      return;
+    }
     setError(null);
     setFeedback(null);
     try {
@@ -170,7 +193,7 @@ export function AdminPage() {
                 <DollarSign className="h-4 w-4 text-[#A3E635]" />
               </div>
               <p className="mt-2 font-mono text-2xl font-bold text-[#A3E635]">
-                ${analytics.total_revenue.toFixed(2)}
+                {formatMoney(analytics.total_revenue)}
               </p>
             </div>
 
@@ -352,16 +375,23 @@ export function AdminPage() {
                   >
                     Seats Available
                   </label>
-                  <input
-                    id="admin-seats"
-                    type="number"
-                    min={0}
-                    required
-                    value={seatsAvailable}
-                    onChange={(e) => setSeatsAvailable(e.target.value)}
-                    placeholder="100"
-                    className="neo-input"
-                  />
+                  {editingId !== null ? (
+                    <p className="rounded-lg border-2 border-dashed border-[#2A2A3C] bg-[#15151F] px-3 py-2 text-xs text-[#A1A1AA]">
+                      Use the "+ Add Seats" button on the event card to change inventory — editing
+                      never overwrites seats.
+                    </p>
+                  ) : (
+                    <input
+                      id="admin-seats"
+                      type="number"
+                      min={0}
+                      required
+                      value={seatsAvailable}
+                      onChange={(e) => setSeatsAvailable(e.target.value)}
+                      placeholder="100"
+                      className="neo-input"
+                    />
+                  )}
                 </div>
               </div>
 
@@ -396,7 +426,18 @@ export function AdminPage() {
             </h2>
 
             {loading ? (
-              <div className="h-48 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]" />
+              <div>
+                {slowLoad && (
+                  <p
+                    role="status"
+                    className="mb-4 rounded-xl border-2 border-[#FBBF24] bg-[#FBBF24]/15 px-4 py-3 text-sm font-semibold text-[#FDE68A]"
+                  >
+                    The server may be waking up from a cold start — first load on Render can take
+                    up to a minute. Hang tight!
+                  </p>
+                )}
+                <div className="h-48 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]" />
+              </div>
             ) : events.length === 0 ? (
               <div className="rounded-2xl border-2 border-dashed border-[#2A2A3C] bg-[#15151F] p-10 text-center text-sm text-[#A1A1AA]">
                 No events found. Create one using the form on the left.
@@ -429,9 +470,9 @@ export function AdminPage() {
                           {ev.venue} • {new Date(ev.starts_at).toLocaleString()}
                         </p>
                         <p className="mt-1.5 font-mono text-xs font-bold text-[#E4E4E7]">
-                          ${ev.ticket_price.toFixed(2)} • {ev.seats_available} seats available
+                          {formatMoney(ev.ticket_price)} • {ev.seats_available} seats available
                           {stats
-                            ? ` • ${stats.tickets_sold} sold ($${stats.revenue.toFixed(2)})`
+                            ? ` • ${stats.tickets_sold} sold (${formatMoney(stats.revenue)})`
                             : ""}
                         </p>
                       </div>

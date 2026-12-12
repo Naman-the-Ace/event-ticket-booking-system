@@ -14,6 +14,9 @@ export interface AuthResponse {
   user: User;
 }
 
+// Monetary values are serialized by the API as fixed 2-decimal strings
+// (e.g. "49.50") so no binary float ever crosses the wire. Use the helpers
+// in ../utils/money for display and arithmetic.
 export interface EventItem {
   id: number;
   event_code: string;
@@ -21,20 +24,30 @@ export interface EventItem {
   venue: string;
   category: string;
   starts_at: string;
-  ticket_price: number;
+  ticket_price: string;
   seats_available: number;
   created_at: string;
   updated_at: string;
 }
 
-export interface EventPayload {
+export interface EventCreatePayload {
   event_code: string;
   name: string;
   venue: string;
   category: string;
   starts_at: string;
-  ticket_price: number;
+  ticket_price: string;
   seats_available: number;
+}
+
+// Updates never carry seats_available; use the add-seats endpoint instead.
+export interface EventUpdatePayload {
+  event_code: string;
+  name: string;
+  venue: string;
+  category: string;
+  starts_at: string;
+  ticket_price: string;
 }
 
 export interface BookingEventSummary {
@@ -44,7 +57,7 @@ export interface BookingEventSummary {
   venue: string;
   category: string;
   starts_at: string;
-  ticket_price: number;
+  ticket_price: string;
 }
 
 export interface BookingItem {
@@ -52,7 +65,8 @@ export interface BookingItem {
   user_id: number;
   event_id: number;
   tickets: number;
-  total_price: number;
+  unit_price: string;
+  total_price: string;
   booked_at: string;
   status: "confirmed" | "cancelled";
   cancelled_at: string | null;
@@ -81,7 +95,7 @@ export interface EventAnalyticsItem {
   starts_at: string;
   seats_available: number;
   tickets_sold: number;
-  revenue: number;
+  revenue: string;
   occupancy_rate: number;
 }
 
@@ -89,7 +103,7 @@ export interface AdminAnalytics {
   total_events: number;
   upcoming_events: number;
   total_tickets_sold: number;
-  total_revenue: number;
+  total_revenue: string;
   cancelled_bookings: number;
   events: EventAnalyticsItem[];
 }
@@ -107,4 +121,3 @@ export interface ApiErrorEnvelope {
     details: ApiErrorDetail[];
   };
 }
-

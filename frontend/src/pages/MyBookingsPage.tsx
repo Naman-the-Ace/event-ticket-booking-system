@@ -7,7 +7,9 @@ import { bookingsApi } from "../api/endpoints";
 import { Navbar } from "../components/Navbar";
 import { TicketPassModal } from "../components/TicketPassModal";
 import { useAuth } from "../context/AuthContext";
+import { useDelayedFlag } from "../hooks/useDelayedFlag";
 import type { BookingItem } from "../types/api";
+import { formatMoney } from "../utils/money";
 
 export function MyBookingsPage() {
   const { user } = useAuth();
@@ -16,6 +18,7 @@ export function MyBookingsPage() {
   const [error, setError] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
   const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
+  const slowLoad = useDelayedFlag(loading);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -34,12 +37,19 @@ export function MyBookingsPage() {
     void loadBookings();
   }, [loadBookings]);
 
-  const handleCancel = async (bookingId: number) => {
+  const handleCancel = async (booking: BookingItem) => {
+    if (
+      !window.confirm(
+        `Cancel ${booking.tickets} ticket(s) for "${booking.event.name}"? This cannot be undone.`
+      )
+    ) {
+      return;
+    }
     setError(null);
-    setCancellingId(bookingId);
+    setCancellingId(booking.id);
     try {
-      const updated = await bookingsApi.cancel(bookingId);
-      setBookings((prev) => prev.map((b) => (b.id === bookingId ? updated : b)));
+      const updated = await bookingsApi.cancel(booking.id);
+      setBookings((prev) => prev.map((b) => (b.id === booking.id ? updated : b)));
     } catch (err) {
       setError(extractApiError(err, "Unable to cancel booking"));
     } finally {
@@ -69,13 +79,24 @@ export function MyBookingsPage() {
         )}
 
         {loading ? (
-          <div className="space-y-4">
-            {[1, 2].map((n) => (
-              <div
-                key={n}
-                className="h-32 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]"
-              />
-            ))}
+          <div>
+            {slowLoad && (
+              <p
+                role="status"
+                className="mb-4 rounded-xl border-2 border-[#FBBF24] bg-[#FBBF24]/15 px-4 py-3 text-sm font-semibold text-[#FDE68A]"
+              >
+                The server may be waking up from a cold start — first load on Render can take up
+                to a minute. Hang tight!
+              </p>
+            )}
+            <div className="space-y-4">
+              {[1, 2].map((n) => (
+                <div
+                  key={n}
+                  className="h-32 animate-pulse rounded-2xl border-2 border-[#2A2A3C] bg-[#15151F]"
+                />
+              ))}
+            </div>
           </div>
         ) : bookings.length === 0 ? (
           <div className="rounded-2xl border-2 border-dashed border-[#2A2A3C] bg-[#15151F] p-12 text-center">
@@ -138,8 +159,9 @@ export function MyBookingsPage() {
                       <span className="font-bold text-white">{booking.tickets} ticket(s)</span> •
                       Total:{" "}
                       <span className="font-bold text-[#A3E635]">
-                        ${booking.total_price.toFixed(2)}
-                      </span>
+                        {formatMoney(booking.total_price)}
+                      </span>{" "}
+                      ({booking.tickets} × {formatMoney(booking.unit_price)})
                     </p>
                   </div>
 
@@ -157,7 +179,7 @@ export function MyBookingsPage() {
                         <button
                           type="button"
                           disabled={!canCancel || cancellingId === booking.id}
-                          onClick={() => handleCancel(booking.id)}
+                          onClick={() => void handleCancel(booking)}
                           className="neo-btn-danger px-4 py-2 text-sm disabled:border-[#2A2A3C] disabled:bg-[#1C1C29] disabled:text-[#71717A] disabled:shadow-none"
                         >
                           {cancellingId === booking.id ? "Cancelling..." : "Cancel"}

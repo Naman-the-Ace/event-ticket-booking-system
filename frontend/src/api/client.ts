@@ -19,6 +19,14 @@ export const apiClient = axios.create({
   },
 });
 
+// Set by AuthProvider so a 401 (e.g. expired token) logs the user out and the
+// route guards redirect to /login. Kept injectable to avoid a circular import.
+let onUnauthorized: (() => void) | null = null;
+
+export function setUnauthorizedHandler(handler: (() => void) | null): void {
+  onUnauthorized = handler;
+}
+
 apiClient.interceptors.request.use((config) => {
   const token = localStorage.getItem(TOKEN_STORAGE_KEY);
   if (token) {
@@ -26,6 +34,18 @@ apiClient.interceptors.request.use((config) => {
   }
   return config;
 });
+
+apiClient.interceptors.response.use(
+  (response) => response,
+  (error) => {
+    const status = error?.response?.status;
+    const url: string | undefined = error?.config?.url;
+    if (status === 401 && onUnauthorized && url && !url.includes("/api/auth/login")) {
+      onUnauthorized();
+    }
+    return Promise.reject(error);
+  }
+);
 
 export function extractApiError(
   err: unknown,
