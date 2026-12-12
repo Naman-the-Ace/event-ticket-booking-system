@@ -153,5 +153,54 @@ describe("DashboardPage", () => {
       );
     });
   });
+
+  it("shows low-stock badge, supports hide sold out + sort_by, and refreshes on 409 conflict", async () => {
+    const user = userEvent.setup();
+    const lowStockEvent: EventItem = {
+      ...sampleEvents[0],
+      id: 9,
+      event_code: "LOW-9",
+      name: "Intimate Jazz Club",
+      seats_available: 4,
+    };
+    vi.mocked(eventsApi.list).mockResolvedValue([lowStockEvent, sampleEvents[1]]);
+    vi.mocked(eventsApi.search).mockResolvedValueOnce([lowStockEvent]);
+    vi.mocked(bookingsApi.book).mockRejectedValueOnce({
+      response: {
+        data: {
+          error: {
+            code: "INSUFFICIENT_SEATS",
+            message: "Not enough seats available for the requested number of tickets",
+            details: [],
+          },
+        },
+      },
+    });
+
+    renderDashboard();
+
+    expect(await screen.findByText(/only 4 left/i)).toBeInTheDocument();
+
+    await user.click(screen.getByLabelText(/hide sold out/i));
+    await user.selectOptions(screen.getByLabelText(/sort by/i), "price_asc");
+    await user.click(screen.getByRole("button", { name: /search/i }));
+
+    await waitFor(() => {
+      expect(eventsApi.search).toHaveBeenCalledWith(
+        expect.objectContaining({
+          available_only: true,
+          sort_by: "price_asc",
+        })
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: /^book$/i }));
+    await user.click(screen.getByRole("button", { name: /confirm booking/i }));
+
+    expect(await screen.findByRole("alert")).toHaveTextContent(/not enough seats available/i);
+    await waitFor(() => {
+      expect(eventsApi.list).toHaveBeenCalledTimes(2);
+    });
+  });
 });
 

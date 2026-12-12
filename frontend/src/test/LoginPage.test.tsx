@@ -60,5 +60,38 @@ describe("LoginPage", () => {
     });
     expect(await screen.findByRole("alert")).toHaveTextContent("Invalid email or password");
   });
+
+  it("provides one-click demo attendee login fill", async () => {
+    const user = userEvent.setup();
+    vi.mocked(authApi.login).mockResolvedValueOnce({
+      access_token: "demo-token",
+      token_type: "bearer",
+      user: {
+        id: 2,
+        name: "Demo Attendee",
+        email: "user@eventhub.demo",
+        role: "user",
+        created_at: new Date().toISOString(),
+      },
+    });
+
+    render(
+      <MemoryRouter>
+        <AuthProvider>
+          <LoginPage />
+        </AuthProvider>
+      </MemoryRouter>
+    );
+
+    await user.click(screen.getByRole("button", { name: /use demo user/i }));
+    await user.click(screen.getByRole("button", { name: /sign in/i }));
+
+    await waitFor(() => {
+      expect(authApi.login).toHaveBeenCalledWith({
+        email: "user@eventhub.demo",
+        password: "User@123",
+      });
+    });
+  });
 });
 

@@ -104,5 +104,43 @@ describe("MyBookingsPage", () => {
       expect(bookingsApi.cancel).toHaveBeenCalledWith(11);
     });
   });
+
+  it("opens and closes digital ticket pass modal for confirmed booking", async () => {
+    const user = userEvent.setup();
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider
+          value={{
+            user: {
+              id: 2,
+              name: "Alice",
+              email: "alice@example.com",
+              role: "user",
+              created_at: new Date().toISOString(),
+            },
+            token: "test-token",
+            loading: false,
+            isAuthenticated: true,
+            isAdmin: false,
+            login: vi.fn(),
+            register: vi.fn(),
+            logout: vi.fn(),
+          }}
+        >
+          <MyBookingsPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    const viewTicketBtn = await screen.findByRole("button", { name: /view ticket/i });
+    await user.click(viewTicketBtn);
+
+    expect(await screen.findByRole("dialog")).toHaveTextContent("EH-00011");
+    expect(screen.getByRole("dialog")).toHaveTextContent("Future Jazz Fest");
+
+    await user.click(screen.getByRole("button", { name: /close pass/i }));
+    expect(screen.queryByRole("dialog")).not.toBeInTheDocument();
+  });
 });
 

@@ -3,7 +3,7 @@ import userEvent from "@testing-library/user-event";
 import { MemoryRouter } from "react-router-dom";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 
-import { bookingsApi, eventsApi } from "../api/endpoints";
+import { analyticsApi, bookingsApi, eventsApi } from "../api/endpoints";
 import { AuthContext } from "../context/AuthContext";
 import { AdminPage } from "../pages/AdminPage";
 import type { EventItem } from "../types/api";
@@ -22,6 +22,9 @@ vi.mock("../api/endpoints", () => ({
     myBookings: vi.fn(),
     cancel: vi.fn(),
     addSeats: vi.fn(),
+  },
+  analyticsApi: {
+    get: vi.fn(),
   },
 }));
 
@@ -42,6 +45,26 @@ describe("AdminPage", () => {
   beforeEach(() => {
     vi.clearAllMocks();
     vi.mocked(eventsApi.list).mockResolvedValue([existingEvent]);
+    vi.mocked(analyticsApi.get).mockResolvedValue({
+      total_events: 1,
+      upcoming_events: 1,
+      total_tickets_sold: 10,
+      total_revenue: 750,
+      cancelled_bookings: 1,
+      events: [
+        {
+          event_id: 5,
+          event_code: "EVT-500",
+          name: "Existing Gala",
+          category: "theatre",
+          starts_at: existingEvent.starts_at,
+          seats_available: 40,
+          tickets_sold: 10,
+          revenue: 750,
+          occupancy_rate: 20.0,
+        },
+      ],
+    });
   });
 
   it("allows admin to create an event and add seats", async () => {
@@ -109,6 +132,61 @@ describe("AdminPage", () => {
 
     await waitFor(() => {
       expect(bookingsApi.addSeats).toHaveBeenCalledWith(5, 25);
+    });
+  });
+
+  it("renders analytics KPIs and supports editing and deleting an event", async () => {
+    const user = userEvent.setup();
+    vi.mocked(eventsApi.update).mockResolvedValueOnce({
+      ...existingEvent,
+      name: "Updated Gala",
+    });
+    vi.mocked(eventsApi.remove).mockResolvedValueOnce();
+
+    render(
+      <MemoryRouter>
+        <AuthContext.Provider
+          value={{
+            user: {
+              id: 1,
+              name: "Admin",
+              email: "admin@eventhub.demo",
+              role: "admin",
+              created_at: new Date().toISOString(),
+            },
+            token: "admin-token",
+            loading: false,
+            isAuthenticated: true,
+            isAdmin: true,
+            login: vi.fn(),
+            register: vi.fn(),
+            logout: vi.fn(),
+          }}
+        >
+          <AdminPage />
+        </AuthContext.Provider>
+      </MemoryRouter>
+    );
+
+    expect(await screen.findAllByText("$750.00")).not.toHaveLength(0);
+    expect(screen.getByText("20% sold")).toBeInTheDocument();
+
+    await user.click(screen.getByRole("button", { name: /^edit$/i }));
+    const nameInput = screen.getByLabelText(/event name/i);
+    await user.clear(nameInput);
+    await user.type(nameInput, "Updated Gala");
+    await user.click(screen.getByRole("button", { name: /update event/i }));
+
+    await waitFor(() => {
+      expect(eventsApi.update).toHaveBeenCalledWith(
+        5,
+        expect.objectContaining({ name: "Updated Gala" })
+      );
+    });
+
+    await user.click(screen.getByRole("button", { name: /^delete$/i }));
+    await waitFor(() => {
+      expect(eventsApi.remove).toHaveBeenCalledWith(5);
     });
   });
 });
