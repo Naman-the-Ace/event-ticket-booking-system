@@ -38,10 +38,10 @@ def test_admin_analytics_aggregates_confirmed_revenue_and_excludes_cancelled(
         "/api/events",
         json={
             "event_code": "EVT-ANA-2",
-            "name": "Past Meetup",
+            "name": "Community Meetup",
             "venue": "Side Hall",
             "category": "conference",
-            "starts_at": (test_clock.now() - timedelta(days=1)).isoformat(),
+            "starts_at": (test_clock.now() + timedelta(days=10)).isoformat(),
             "ticket_price": 30.0,
             "seats_available": 5,
         },
@@ -54,7 +54,8 @@ def test_admin_analytics_aggregates_confirmed_revenue_and_excludes_cancelled(
         json={"tickets": 4},
         headers=user_headers,
     ).json()
-    assert b_confirmed["total_price"] == 200.0
+    assert b_confirmed["total_price"] == "200.00"
+    assert b_confirmed["unit_price"] == "50.00"
 
     # Book 2 tickets on e1 ($100) and cancel -> must NOT count toward revenue or tickets_sold
     b_cancelled = client.post(
@@ -73,7 +74,6 @@ def test_admin_analytics_aggregates_confirmed_revenue_and_excludes_cancelled(
             "category": e1["category"],
             "starts_at": e1["starts_at"],
             "ticket_price": 80.0,
-            "seats_available": 6,
         },
         headers=admin_headers,
     )
@@ -83,9 +83,9 @@ def test_admin_analytics_aggregates_confirmed_revenue_and_excludes_cancelled(
     data = resp.json()
 
     assert data["total_events"] == 2
-    assert data["upcoming_events"] == 1
+    assert data["upcoming_events"] == 2
     assert data["total_tickets_sold"] == 4
-    assert data["total_revenue"] == 200.0
+    assert data["total_revenue"] == "200.00"
     assert data["cancelled_bookings"] == 1
 
     assert len(data["events"]) == 2
@@ -94,11 +94,11 @@ def test_admin_analytics_aggregates_confirmed_revenue_and_excludes_cancelled(
     assert top["event_code"] == "EVT-ANA-1"
     assert top["tickets_sold"] == 4
     assert top["seats_available"] == 6
-    assert top["revenue"] == 200.0
+    assert top["revenue"] == "200.00"
     assert top["occupancy_rate"] == 40.0
 
     second = data["events"][1]
     assert second["event_id"] == e2["id"]
     assert second["tickets_sold"] == 0
-    assert second["revenue"] == 0.0
+    assert second["revenue"] == "0.00"
     assert second["occupancy_rate"] == 0.0

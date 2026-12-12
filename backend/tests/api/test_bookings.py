@@ -60,15 +60,17 @@ def test_book_tickets_success_snapshots_price_and_decrements_seats(
     booking = book_resp.json()
     assert booking["event_id"] == event["id"]
     assert booking["tickets"] == 3
-    assert booking["total_price"] == 120.0
+    assert booking["unit_price"] == "40.00"
+    assert booking["total_price"] == "120.00"
     assert booking["status"] == "confirmed"
     assert booking["event"]["event_code"] == "EVT-BOOK-1"
 
     updated_event = client.get(f"/api/events/{event['id']}", headers=user_headers).json()
     assert updated_event["seats_available"] == 7
 
-    # Price change after booking must not mutate existing booking's total_price
-    client.put(
+    # Price change after booking must not mutate the booking's snapshotted
+    # unit_price/total_price, and PUT must not touch seats_available
+    price_update = client.put(
         f"/api/events/{event['id']}",
         json={
             "event_code": event["event_code"],
@@ -77,14 +79,18 @@ def test_book_tickets_success_snapshots_price_and_decrements_seats(
             "category": event["category"],
             "starts_at": event["starts_at"],
             "ticket_price": 99.0,
-            "seats_available": updated_event["seats_available"],
         },
         headers=admin_headers,
     )
+    assert price_update.status_code == 200
+    assert price_update.json()["ticket_price"] == "99.00"
+    assert price_update.json()["seats_available"] == 7
+
     my_bookings = client.get("/api/bookings/me", headers=user_headers)
     assert my_bookings.status_code == 200
     assert len(my_bookings.json()) == 1
-    assert my_bookings.json()[0]["total_price"] == 120.0
+    assert my_bookings.json()[0]["unit_price"] == "40.00"
+    assert my_bookings.json()[0]["total_price"] == "120.00"
 
 
 def test_book_rejects_invalid_ticket_counts_and_insufficient_seats(
@@ -120,6 +126,33 @@ def test_book_rejects_invalid_ticket_counts_and_insufficient_seats(
     # Seats must remain unchanged
     detail = client.get(f"/api/events/{event['id']}", headers=user_headers).json()
     assert detail["seats_available"] == 4
+
+
+def test_book_unknown_event_returns_404(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    resp = client.post("/api/events/99999/book", json={"tickets": 1}, headers=user_headers)
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "EVENT_NOT_FOUND"
+
+
+def test_add_seats_unknown_event_returns_404(
+    client: TestClient,
+    admin_headers: dict[str, str],
+) -> None:
+    resp = client.post("/api/events/99999/add-seats", json={"seats": 5}, headers=admin_headers)
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "EVENT_NOT_FOUND"
+
+
+def test_cancel_unknown_booking_returns_404(
+    client: TestClient,
+    user_headers: dict[str, str],
+) -> None:
+    resp = client.post("/api/bookings/99999/cancel", headers=user_headers)
+    assert resp.status_code == 404
+    assert resp.json()["error"]["code"] == "BOOKING_NOT_FOUND"
 
 
 def test_cannot_book_past_or_started_event(
