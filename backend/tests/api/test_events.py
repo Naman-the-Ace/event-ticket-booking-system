@@ -234,3 +234,94 @@ def test_get_update_delete_event_flow(
     deleted = client.delete(f"/api/events/{e2['id']}", headers=admin_headers)
     assert deleted.status_code == 200
     assert client.get(f"/api/events/{e2['id']}", headers=user_headers).status_code == 404
+
+
+def test_search_and_list_support_available_only_and_sorting(
+    client: TestClient,
+    admin_headers: dict[str, str],
+    user_headers: dict[str, str],
+    test_clock: TestClock,
+) -> None:
+    client.post(
+        "/api/events",
+        json=_event_payload(
+            test_clock,
+            event_code="EVT-S1",
+            name="Sold Out Show",
+            days_ahead=2,
+            ticket_price=120.0,
+            seats_available=0,
+        ),
+        headers=admin_headers,
+    )
+    client.post(
+        "/api/events",
+        json=_event_payload(
+            test_clock,
+            event_code="EVT-S2",
+            name="Budget Talk",
+            days_ahead=8,
+            ticket_price=40.0,
+            seats_available=15,
+        ),
+        headers=admin_headers,
+    )
+    client.post(
+        "/api/events",
+        json=_event_payload(
+            test_clock,
+            event_code="EVT-S3",
+            name="Mid Tier Match",
+            days_ahead=5,
+            ticket_price=80.0,
+            seats_available=50,
+        ),
+        headers=admin_headers,
+    )
+
+    avail = client.get(
+        "/api/events/search",
+        params={"available_only": True},
+        headers=user_headers,
+    )
+    assert avail.status_code == 200
+    assert [e["event_code"] for e in avail.json()] == ["EVT-S3", "EVT-S2"]
+
+    price_asc = client.get(
+        "/api/events/search",
+        params={"sort_by": "price_asc"},
+        headers=user_headers,
+    )
+    assert price_asc.status_code == 200
+    assert [e["event_code"] for e in price_asc.json()] == ["EVT-S2", "EVT-S3", "EVT-S1"]
+
+    price_desc = client.get(
+        "/api/events/search",
+        params={"sort_by": "price_desc"},
+        headers=user_headers,
+    )
+    assert price_desc.status_code == 200
+    assert [e["event_code"] for e in price_desc.json()] == ["EVT-S1", "EVT-S3", "EVT-S2"]
+
+    seats_desc = client.get(
+        "/api/events/search",
+        params={"sort_by": "seats_desc"},
+        headers=user_headers,
+    )
+    assert seats_desc.status_code == 200
+    assert [e["event_code"] for e in seats_desc.json()] == ["EVT-S3", "EVT-S2", "EVT-S1"]
+
+    list_filtered = client.get(
+        "/api/events",
+        params={"available_only": True, "sort_by": "price_asc"},
+        headers=user_headers,
+    )
+    assert list_filtered.status_code == 200
+    assert [e["event_code"] for e in list_filtered.json()] == ["EVT-S2", "EVT-S3"]
+
+    bad_sort = client.get(
+        "/api/events/search",
+        params={"sort_by": "invalid_sort"},
+        headers=user_headers,
+    )
+    assert bad_sort.status_code == 422
