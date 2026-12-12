@@ -59,6 +59,8 @@ export interface BookingItem {
   event: BookingEventSummary;
 }
 
+export type EventSortOption = "soonest" | "price_asc" | "price_desc" | "seats_desc";
+
 export interface SearchFilters {
   name?: string;
   venue?: string;
@@ -67,6 +69,29 @@ export interface SearchFilters {
   date_to?: string;
   min_price?: string;
   max_price?: string;
+  available_only?: boolean;
+  sort_by?: EventSortOption;
+}
+
+export interface EventAnalyticsItem {
+  event_id: number;
+  event_code: string;
+  name: string;
+  category: string;
+  starts_at: string;
+  seats_available: number;
+  tickets_sold: number;
+  revenue: number;
+  occupancy_rate: number;
+}
+
+export interface AdminAnalytics {
+  total_events: number;
+  upcoming_events: number;
+  total_tickets_sold: number;
+  total_revenue: number;
+  cancelled_bookings: number;
+  events: EventAnalyticsItem[];
 }
 
 export interface ApiErrorDetail {

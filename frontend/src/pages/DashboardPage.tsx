@@ -5,7 +5,7 @@ import { extractApiError } from "../api/client";
 import { bookingsApi, eventsApi } from "../api/endpoints";
 import { EventCard } from "../components/EventCard";
 import { Navbar } from "../components/Navbar";
-import type { EventItem, SearchFilters } from "../types/api";
+import type { EventItem, EventSortOption, SearchFilters } from "../types/api";
 
 const INITIAL_FILTERS: SearchFilters = {
   name: "",
@@ -15,6 +15,8 @@ const INITIAL_FILTERS: SearchFilters = {
   date_to: "",
   min_price: "",
   max_price: "",
+  available_only: false,
+  sort_by: "soonest",
 };
 
 export function DashboardPage() {
@@ -71,6 +73,12 @@ export function DashboardPage() {
       await loadUpcoming();
     } catch (err) {
       setError(extractApiError(err, "Could not complete booking"));
+      try {
+        const refreshed = await eventsApi.list();
+        setEvents(refreshed);
+      } catch {
+        // Keep the original booking error message visible
+      }
     }
   };
 
@@ -153,7 +161,34 @@ export function DashboardPage() {
               />
             </div>
 
-            <div className="flex items-center gap-2 sm:col-span-2 lg:justify-end">
+            <div className="flex flex-wrap items-center gap-3">
+              <select
+                aria-label="Sort by"
+                value={filters.sort_by ?? "soonest"}
+                onChange={(e) =>
+                  setFilters((f) => ({ ...f, sort_by: e.target.value as EventSortOption }))
+                }
+                className="flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm focus:border-indigo-500 focus:outline-none"
+              >
+                <option value="soonest">Sort: Soonest</option>
+                <option value="price_asc">Price: Low to High</option>
+                <option value="price_desc">Price: High to Low</option>
+                <option value="seats_desc">Most Seats</option>
+              </select>
+              <label className="inline-flex cursor-pointer items-center gap-1.5 text-sm font-medium text-slate-700">
+                <input
+                  type="checkbox"
+                  checked={Boolean(filters.available_only)}
+                  onChange={(e) =>
+                    setFilters((f) => ({ ...f, available_only: e.target.checked }))
+                  }
+                  className="h-4 w-4 rounded border-slate-300 text-indigo-600 focus:ring-indigo-500"
+                />
+                <span>Hide sold out</span>
+              </label>
+            </div>
+
+            <div className="flex items-center gap-2 lg:justify-end">
               <button
                 type="button"
                 onClick={handleReset}
@@ -216,4 +251,3 @@ export function DashboardPage() {
     </div>
   );
 }
-

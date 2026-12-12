@@ -22,6 +22,7 @@ export function EventCard({ event, onBook }: EventCardProps) {
 
   const isStarted = new Date(event.starts_at).getTime() <= Date.now();
   const isSoldOut = event.seats_available <= 0;
+  const isLowStock = !isStarted && event.seats_available > 0 && event.seats_available <= 10;
   const isDisabled = isStarted || isSoldOut;
 
   const badgeStyle =
@@ -75,6 +76,11 @@ export function EventCard({ event, onBook }: EventCardProps) {
             <span className={isSoldOut ? "font-semibold text-rose-600" : ""}>
               {isSoldOut ? "Sold out" : `${event.seats_available} seats available`}
             </span>
+            {isLowStock && (
+              <span className="rounded-full bg-amber-100 px-2 py-0.5 text-xs font-semibold text-amber-800">
+                Only {event.seats_available} left!
+              </span>
+            )}
           </p>
         </div>
       </div>

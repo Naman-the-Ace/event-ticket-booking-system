@@ -1,16 +1,20 @@
-import { CalendarClock, MapPin, Ticket } from "lucide-react";
+import { CalendarClock, MapPin, QrCode, Ticket } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { extractApiError } from "../api/client";
 import { bookingsApi } from "../api/endpoints";
 import { Navbar } from "../components/Navbar";
+import { TicketPassModal } from "../components/TicketPassModal";
+import { useAuth } from "../context/AuthContext";
 import type { BookingItem } from "../types/api";
 
 export function MyBookingsPage() {
+  const { user } = useAuth();
   const [bookings, setBookings] = useState<BookingItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [cancellingId, setCancellingId] = useState<number | null>(null);
+  const [selectedBooking, setSelectedBooking] = useState<BookingItem | null>(null);
 
   const loadBookings = useCallback(async () => {
     setLoading(true);
@@ -50,7 +54,7 @@ export function MyBookingsPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-900">My Bookings</h1>
           <p className="text-sm text-slate-500">
-            Review your reservations and cancel tickets before an event starts.
+            Review your reservations, open digital passes, or cancel tickets before an event starts.
           </p>
         </div>
 
@@ -135,16 +139,26 @@ export function MyBookingsPage() {
                     </p>
                   </div>
 
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     {booking.status === "confirmed" && (
-                      <button
-                        type="button"
-                        disabled={!canCancel || cancellingId === booking.id}
-                        onClick={() => handleCancel(booking.id)}
-                        className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
-                      >
-                        {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
-                      </button>
+                      <>
+                        <button
+                          type="button"
+                          onClick={() => setSelectedBooking(booking)}
+                          className="inline-flex items-center gap-1.5 rounded-xl border border-indigo-200 bg-indigo-50 px-3.5 py-2 text-sm font-semibold text-indigo-700 transition hover:bg-indigo-100"
+                        >
+                          <QrCode className="h-4 w-4" />
+                          View Ticket
+                        </button>
+                        <button
+                          type="button"
+                          disabled={!canCancel || cancellingId === booking.id}
+                          onClick={() => handleCancel(booking.id)}
+                          className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-2 text-sm font-semibold text-rose-700 transition hover:bg-rose-100 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-100 disabled:text-slate-400"
+                        >
+                          {cancellingId === booking.id ? "Cancelling..." : "Cancel"}
+                        </button>
+                      </>
                     )}
                   </div>
                 </article>
@@ -153,7 +167,14 @@ export function MyBookingsPage() {
           </div>
         )}
       </main>
+
+      {selectedBooking && (
+        <TicketPassModal
+          booking={selectedBooking}
+          holderName={user?.name ?? "Attendee"}
+          onClose={() => setSelectedBooking(null)}
+        />
+      )}
     </div>
   );
 }
-

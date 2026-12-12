@@ -1,10 +1,10 @@
-import { Pencil, Plus, Trash2 } from "lucide-react";
+import { BarChart3, DollarSign, Pencil, Plus, Ticket, Trash2, TrendingUp } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 
 import { extractApiError } from "../api/client";
-import { bookingsApi, eventsApi } from "../api/endpoints";
+import { analyticsApi, bookingsApi, eventsApi } from "../api/endpoints";
 import { Navbar } from "../components/Navbar";
-import type { EventItem, EventPayload } from "../types/api";
+import type { AdminAnalytics, EventItem, EventPayload } from "../types/api";
 
 function defaultStartsAtLocal(): string {
   const future = new Date(Date.now() + 7 * 24 * 3600 * 1000);
@@ -25,6 +25,7 @@ function toDatetimeLocalValue(iso: string): string {
 
 export function AdminPage() {
   const [events, setEvents] = useState<EventItem[]>([]);
+  const [analytics, setAnalytics] = useState<AdminAnalytics | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [feedback, setFeedback] = useState<string | null>(null);
@@ -42,11 +43,15 @@ export function AdminPage() {
   const [addingSeatsId, setAddingSeatsId] = useState<number | null>(null);
   const [seatsToAdd, setSeatsToAdd] = useState("20");
 
-  const loadEvents = useCallback(async () => {
+  const loadDashboard = useCallback(async () => {
     setLoading(true);
     try {
-      const list = await eventsApi.list(true);
+      const [list, stats] = await Promise.all([
+        eventsApi.list(true),
+        analyticsApi.get().catch(() => null),
+      ]);
       setEvents(list);
+      setAnalytics(stats);
     } catch (err) {
       setError(extractApiError(err, "Unable to load events"));
     } finally {
@@ -55,8 +60,8 @@ export function AdminPage() {
   }, []);
 
   useEffect(() => {
-    void loadEvents();
-  }, [loadEvents]);
+    void loadDashboard();
+  }, [loadDashboard]);
 
   const resetForm = () => {
     setEditingId(null);
@@ -94,7 +99,7 @@ export function AdminPage() {
         setFeedback(`Created event ${created.event_code}.`);
       }
       resetForm();
-      await loadEvents();
+      await loadDashboard();
     } catch (err) {
       setError(extractApiError(err, "Failed to save event"));
     } finally {
@@ -119,7 +124,7 @@ export function AdminPage() {
     try {
       await eventsApi.remove(ev.id);
       setFeedback(`Deleted event ${ev.event_code}.`);
-      await loadEvents();
+      await loadDashboard();
     } catch (err) {
       setError(extractApiError(err, "Failed to delete event"));
     }
@@ -134,11 +139,13 @@ export function AdminPage() {
       setFeedback(`Added seats to ${updated.event_code}. Available: ${updated.seats_available}.`);
       setAddingSeatsId(null);
       setSeatsToAdd("20");
-      await loadEvents();
+      await loadDashboard();
     } catch (err) {
       setError(extractApiError(err, "Failed to add seats"));
     }
   };
+
+  const analyticsById = new Map(analytics?.events.map((item) => [item.event_id, item]) ?? []);
 
   return (
     <div className="min-h-screen bg-slate-50">
@@ -148,9 +155,53 @@ export function AdminPage() {
         <div className="mb-6">
           <h1 className="text-2xl font-bold text-slate-900">Admin Studio</h1>
           <p className="text-sm text-slate-500">
-            Create events, update schedules or pricing, delete cancelled events, and add seats.
+            Track revenue and occupancy, create events, update schedules or pricing, and add seats.
           </p>
         </div>
+
+        {analytics && (
+          <section aria-label="Revenue and Occupancy Analytics" className="mb-8 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span>Confirmed Revenue</span>
+                <DollarSign className="h-4 w-4 text-emerald-600" />
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                ${analytics.total_revenue.toFixed(2)}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span>Tickets Sold</span>
+                <Ticket className="h-4 w-4 text-indigo-600" />
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                {analytics.total_tickets_sold}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span>Upcoming Events</span>
+                <TrendingUp className="h-4 w-4 text-sky-600" />
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                {analytics.upcoming_events} / {analytics.total_events}
+              </p>
+            </div>
+
+            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <div className="flex items-center justify-between text-xs font-semibold uppercase tracking-wide text-slate-500">
+                <span>Cancelled Bookings</span>
+                <BarChart3 className="h-4 w-4 text-amber-600" />
+              </div>
+              <p className="mt-2 text-2xl font-extrabold text-slate-900">
+                {analytics.cancelled_bookings}
+              </p>
+            </div>
+          </section>
+        )}
 
         {feedback && (
           <div
@@ -346,89 +397,99 @@ export function AdminPage() {
                 No events found. Create one using the form on the left.
               </div>
             ) : (
-              events.map((ev) => (
-                <article
-                  key={ev.id}
-                  className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
-                >
-                  <div className="flex flex-wrap items-start justify-between gap-4">
-                    <div>
-                      <div className="flex items-center gap-2">
-                        <span className="font-mono text-xs font-semibold text-slate-500">
-                          {ev.event_code}
-                        </span>
-                        <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold capitalize text-slate-700">
-                          {ev.category}
-                        </span>
+              events.map((ev) => {
+                const stats = analyticsById.get(ev.id);
+
+                return (
+                  <article
+                    key={ev.id}
+                    className="rounded-2xl border border-slate-200 bg-white p-5 shadow-sm"
+                  >
+                    <div className="flex flex-wrap items-start justify-between gap-4">
+                      <div>
+                        <div className="flex items-center gap-2">
+                          <span className="font-mono text-xs font-semibold text-slate-500">
+                            {ev.event_code}
+                          </span>
+                          <span className="rounded-full bg-slate-100 px-2 py-0.5 text-xs font-semibold capitalize text-slate-700">
+                            {ev.category}
+                          </span>
+                          {stats && (
+                            <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-xs font-semibold text-emerald-700">
+                              {stats.occupancy_rate}% sold
+                            </span>
+                          )}
+                        </div>
+                        <h3 className="mt-1 text-base font-bold text-slate-900">{ev.name}</h3>
+                        <p className="text-sm text-slate-600">
+                          {ev.venue} • {new Date(ev.starts_at).toLocaleString()}
+                        </p>
+                        <p className="mt-1 text-sm font-medium text-slate-800">
+                          ${ev.ticket_price.toFixed(2)} • {ev.seats_available} seats available
+                          {stats ? ` • ${stats.tickets_sold} sold ($${stats.revenue.toFixed(2)})` : ""}
+                        </p>
                       </div>
-                      <h3 className="mt-1 text-base font-bold text-slate-900">{ev.name}</h3>
-                      <p className="text-sm text-slate-600">
-                        {ev.venue} • {new Date(ev.starts_at).toLocaleString()}
-                      </p>
-                      <p className="mt-1 text-sm font-medium text-slate-800">
-                        ${ev.ticket_price.toFixed(2)} • {ev.seats_available} seats available
-                      </p>
+
+                      <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setAddingSeatsId((cur) => (cur === ev.id ? null : ev.id))
+                          }
+                          className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                        >
+                          <Plus className="h-3.5 w-3.5" />+ Add Seats
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => startEdit(ev)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
+                        >
+                          <Pencil className="h-3.5 w-3.5" />
+                          Edit
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleDelete(ev)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
+                        >
+                          <Trash2 className="h-3.5 w-3.5" />
+                          Delete
+                        </button>
+                      </div>
                     </div>
 
-                    <div className="flex flex-wrap items-center gap-2">
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setAddingSeatsId((cur) => (cur === ev.id ? null : ev.id))
-                        }
-                        className="inline-flex items-center gap-1 rounded-lg border border-indigo-200 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-100"
+                    {addingSeatsId === ev.id && (
+                      <form
+                        onSubmit={(e) => handleAddSeats(e, ev.id)}
+                        className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3"
                       >
-                        <Plus className="h-3.5 w-3.5" />+ Add Seats
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => startEdit(ev)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-xs font-semibold text-slate-700 hover:bg-slate-50"
-                      >
-                        <Pencil className="h-3.5 w-3.5" />
-                        Edit
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => handleDelete(ev)}
-                        className="inline-flex items-center gap-1 rounded-lg border border-rose-200 bg-rose-50 px-3 py-1.5 text-xs font-semibold text-rose-700 hover:bg-rose-100"
-                      >
-                        <Trash2 className="h-3.5 w-3.5" />
-                        Delete
-                      </button>
-                    </div>
-                  </div>
-
-                  {addingSeatsId === ev.id && (
-                    <form
-                      onSubmit={(e) => handleAddSeats(e, ev.id)}
-                      className="mt-4 flex flex-wrap items-center gap-3 rounded-xl bg-slate-50 p-3"
-                    >
-                      <label
-                        htmlFor={`add-seats-${ev.id}`}
-                        className="text-xs font-semibold text-slate-700"
-                      >
-                        Seats to Add
-                      </label>
-                      <input
-                        id={`add-seats-${ev.id}`}
-                        type="number"
-                        min={1}
-                        required
-                        value={seatsToAdd}
-                        onChange={(e) => setSeatsToAdd(e.target.value)}
-                        className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
-                      />
-                      <button
-                        type="submit"
-                        className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
-                      >
-                        Confirm Seats
-                      </button>
-                    </form>
-                  )}
-                </article>
-              ))
+                        <label
+                          htmlFor={`add-seats-${ev.id}`}
+                          className="text-xs font-semibold text-slate-700"
+                        >
+                          Seats to Add
+                        </label>
+                        <input
+                          id={`add-seats-${ev.id}`}
+                          type="number"
+                          min={1}
+                          required
+                          value={seatsToAdd}
+                          onChange={(e) => setSeatsToAdd(e.target.value)}
+                          className="w-24 rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-sm"
+                        />
+                        <button
+                          type="submit"
+                          className="rounded-lg bg-indigo-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-indigo-700"
+                        >
+                          Confirm Seats
+                        </button>
+                      </form>
+                    )}
+                  </article>
+                );
+              })
             )}
           </section>
         </div>
@@ -436,4 +497,3 @@ export function AdminPage() {
     </div>
   );
 }
-

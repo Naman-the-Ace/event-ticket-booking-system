@@ -1,5 +1,6 @@
 import { apiClient } from "./client";
 import type {
+  AdminAnalytics,
   AuthResponse,
   BookingItem,
   EventItem,
@@ -46,6 +47,8 @@ export const eventsApi = {
     if (filters.date_to?.trim()) params.date_to = filters.date_to.trim();
     if (filters.min_price?.trim()) params.min_price = filters.min_price.trim();
     if (filters.max_price?.trim()) params.max_price = filters.max_price.trim();
+    if (filters.available_only) params.available_only = "true";
+    if (filters.sort_by && filters.sort_by !== "soonest") params.sort_by = filters.sort_by;
 
     const { data } = await apiClient.get<EventItem[]>("/api/events/search", { params });
     return data;
@@ -88,6 +91,13 @@ export const bookingsApi = {
 
   async cancel(bookingId: number): Promise<BookingItem> {
     const { data } = await apiClient.post<BookingItem>(`/api/bookings/${bookingId}/cancel`);
+    return data;
+  },
+};
+
+export const analyticsApi = {
+  async get(): Promise<AdminAnalytics> {
+    const { data } = await apiClient.get<AdminAnalytics>("/api/admin/analytics");
     return data;
   },
 };

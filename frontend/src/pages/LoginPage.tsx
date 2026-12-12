@@ -93,8 +93,24 @@ export function LoginPage() {
           </button>
         </form>
 
-        <div className="mt-5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
+        <div className="mt-5 space-y-2 rounded-xl border border-slate-200 bg-slate-50 p-3 text-xs text-slate-600">
           <div className="flex items-center justify-between gap-2">
+            <span>
+              Demo User: <code className="font-semibold">user@eventhub.demo</code> /{" "}
+              <code className="font-semibold">User@123</code>
+            </span>
+            <button
+              type="button"
+              onClick={() => {
+                setEmail("user@eventhub.demo");
+                setPassword("User@123");
+              }}
+              className="font-semibold text-indigo-600 hover:underline"
+            >
+              Use Demo User
+            </button>
+          </div>
+          <div className="flex items-center justify-between gap-2 border-t border-slate-200 pt-2">
             <span>
               Demo Admin: <code className="font-semibold">admin@eventhub.demo</code> /{" "}
               <code className="font-semibold">Admin@123</code>
