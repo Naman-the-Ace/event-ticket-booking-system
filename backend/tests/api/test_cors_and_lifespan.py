@@ -40,3 +40,13 @@ def test_app_lifespan_initializes_db_and_seeds_admin_and_events(
         )
         assert events_resp.status_code == 200
         assert len(events_resp.json()) >= 4
+
+        demo_login = client.post(
+            "/api/auth/login",
+            json={
+                "email": test_settings.demo_user_email,
+                "password": test_settings.demo_user_password,
+            },
+        )
+        assert demo_login.status_code == 200
+        assert demo_login.json()["user"]["role"] == "user"
