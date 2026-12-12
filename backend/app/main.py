@@ -22,7 +22,11 @@ from app.db.session import (
     get_engine,
     get_session_factory,
 )
-from app.services.seed import seed_admin_if_missing, seed_sample_events_if_empty
+from app.services.seed import (
+    seed_admin_if_missing,
+    seed_demo_user_if_missing,
+    seed_sample_events_if_empty,
+)
 
 
 def create_app(
@@ -46,6 +50,7 @@ def create_app(
             clock = SystemClock()
             with session_factory() as session:
                 seed_admin_if_missing(session, active_settings, clock)
+                seed_demo_user_if_missing(session, active_settings, clock)
                 seed_sample_events_if_empty(session, clock)
         try:
             yield

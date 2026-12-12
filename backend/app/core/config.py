@@ -21,6 +21,10 @@ class Settings(BaseSettings):
     admin_password: str = "Admin@123"
     admin_name: str = "EventHub Admin"
 
+    demo_user_email: str = "user@eventhub.demo"
+    demo_user_password: str = "User@123"
+    demo_user_name: str = "Demo Attendee"
+
     cors_origins: str = "http://localhost:5173"
 
     @property
