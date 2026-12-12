@@ -1,10 +1,20 @@
 from datetime import datetime
 from decimal import Decimal
+from typing import Literal
 
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session
 
 from app.models.event import Event
+
+SortOption = Literal["soonest", "price_asc", "price_desc", "seats_desc"]
+
+_SORT_CLAUSES = {
+    "soonest": (Event.starts_at.asc(), Event.id.asc()),
+    "price_asc": (Event.ticket_price.asc(), Event.starts_at.asc(), Event.id.asc()),
+    "price_desc": (Event.ticket_price.desc(), Event.starts_at.asc(), Event.id.asc()),
+    "seats_desc": (Event.seats_available.desc(), Event.starts_at.asc(), Event.id.asc()),
+}
 
 
 class EventRepository:
@@ -21,12 +31,20 @@ class EventRepository:
         stmt = select(Event).where(func.lower(Event.event_code) == normalized)
         return self._session.scalar(stmt)
 
-    def list_events(self, *, now: datetime, include_past: bool = False) -> list[Event]:
-        stmt = select(Event)
-        if not include_past:
-            stmt = stmt.where(Event.starts_at > now)
-        stmt = stmt.order_by(Event.starts_at.asc(), Event.id.asc())
-        return list(self._session.scalars(stmt).all())
+    def list_events(
+        self,
+        *,
+        now: datetime,
+        include_past: bool = False,
+        available_only: bool = False,
+        sort_by: SortOption = "soonest",
+    ) -> list[Event]:
+        return self.search(
+            now=now,
+            include_past=include_past,
+            available_only=available_only,
+            sort_by=sort_by,
+        )
 
     def search(
         self,
@@ -41,10 +59,14 @@ class EventRepository:
         min_price: Decimal | None = None,
         max_price: Decimal | None = None,
         include_past: bool = False,
+        available_only: bool = False,
+        sort_by: SortOption = "soonest",
     ) -> list[Event]:
         stmt = select(Event)
         if not include_past:
             stmt = stmt.where(Event.starts_at > now)
+        if available_only:
+            stmt = stmt.where(Event.seats_available > 0)
         if name:
             pattern = f"%{name.strip().lower()}%"
             stmt = stmt.where(func.lower(Event.name).like(pattern))
@@ -71,7 +93,7 @@ class EventRepository:
         if max_price is not None:
             stmt = stmt.where(Event.ticket_price <= max_price)
 
-        stmt = stmt.order_by(Event.starts_at.asc(), Event.id.asc())
+        stmt = stmt.order_by(*_SORT_CLAUSES[sort_by])
         return list(self._session.scalars(stmt).all())
 
     def create(

@@ -2,6 +2,7 @@ from fastapi import APIRouter, Depends, Query, status
 
 from app.api.dependencies import get_current_user, get_event_service, require_admin
 from app.models.user import User
+from app.repositories.event_repository import SortOption
 from app.schemas.event import EventCreate, EventResponse, EventUpdate
 from app.services.event_service import EventService
 
@@ -11,11 +12,17 @@ router = APIRouter(prefix="/api/events", tags=["events"])
 @router.get("", response_model=list[EventResponse])
 def list_events(
     include_past: bool = Query(default=False),
+    available_only: bool = Query(default=False),
+    sort_by: SortOption = Query(default="soonest"),
     _current_user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
 ) -> list[EventResponse]:
-    """List all upcoming events (or all events when include_past=true)."""
-    return event_service.list_events(include_past=include_past)
+    """List upcoming events with optional availability filter and sort order."""
+    return event_service.list_events(
+        include_past=include_past,
+        available_only=available_only,
+        sort_by=sort_by,
+    )
 
 
 @router.get("/search", response_model=list[EventResponse])
@@ -29,10 +36,12 @@ def search_events(
     min_price: float | None = Query(default=None, ge=0),
     max_price: float | None = Query(default=None, ge=0),
     include_past: bool = Query(default=False),
+    available_only: bool = Query(default=False),
+    sort_by: SortOption = Query(default="soonest"),
     _current_user: User = Depends(get_current_user),
     event_service: EventService = Depends(get_event_service),
 ) -> list[EventResponse]:
-    """Search events by name, venue, category, keyword, date range, or price range."""
+    """Search events by name, venue, category, date range, price range, availability, and sort."""
     return event_service.search_events(
         name=name,
         venue=venue,
@@ -43,6 +52,8 @@ def search_events(
         min_price=min_price,
         max_price=max_price,
         include_past=include_past,
+        available_only=available_only,
+        sort_by=sort_by,
     )
 
 

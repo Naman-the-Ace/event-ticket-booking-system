@@ -4,7 +4,7 @@ from decimal import Decimal
 from app.core.clock import Clock, ensure_utc
 from app.core.exceptions import AppError
 from app.models.event import Event
-from app.repositories.event_repository import EventRepository
+from app.repositories.event_repository import EventRepository, SortOption
 from app.schemas.event import EventCreate, EventResponse, EventUpdate
 
 
@@ -65,8 +65,19 @@ class EventService:
         )
         return EventResponse.model_validate(event)
 
-    def list_events(self, *, include_past: bool = False) -> list[EventResponse]:
-        events = self._repo.list_events(now=self._clock.now(), include_past=include_past)
+    def list_events(
+        self,
+        *,
+        include_past: bool = False,
+        available_only: bool = False,
+        sort_by: SortOption = "soonest",
+    ) -> list[EventResponse]:
+        events = self._repo.list_events(
+            now=self._clock.now(),
+            include_past=include_past,
+            available_only=available_only,
+            sort_by=sort_by,
+        )
         return [EventResponse.model_validate(e) for e in events]
 
     def search_events(
@@ -81,6 +92,8 @@ class EventService:
         min_price: float | None = None,
         max_price: float | None = None,
         include_past: bool = False,
+        available_only: bool = False,
+        sort_by: SortOption = "soonest",
     ) -> list[EventResponse]:
         parsed_from = _parse_date_bound(date_from, end_of_day=False)
         parsed_to = _parse_date_bound(date_to, end_of_day=True)
@@ -98,6 +111,8 @@ class EventService:
             min_price=min_dec,
             max_price=max_dec,
             include_past=include_past,
+            available_only=available_only,
+            sort_by=sort_by,
         )
         return [EventResponse.model_validate(e) for e in events]
 
